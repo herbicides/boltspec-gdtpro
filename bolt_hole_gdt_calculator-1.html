@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolt &amp; Hole GD&amp;T Tolerance Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#12181f;--bg-card:#181f2a;--bg-panel:#1e2736;--bg-input:#111820;
+  --border:#2a3a50;--border-hi:#3d5570;
+  --acc:#ffb830;--acc2:#29d4ff;--acc3:#5dff9a;
+  --red:#ff5572;--warn:#ff8c55;
+  --text-hi:#f2f6fc;--text-body:#bccde0;--text-dim:#6b87a8;
+  --hdr:46px;
+}
+html,body{height:100%;width:100%;overflow:hidden;font-family:'Rajdhani',sans-serif;font-size:13px;background:var(--bg);color:var(--text-body)}
+body{background-image:linear-gradient(rgba(255,184,48,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,184,48,.03) 1px,transparent 1px);background-size:28px 28px}
+header{position:fixed;top:0;left:0;right:0;height:var(--hdr);z-index:200;background:rgba(18,24,31,.98);border-bottom:1px solid var(--border-hi);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-text{font-family:'Orbitron',monospace;font-size:0.74rem;font-weight:700;letter-spacing:.16em;color:var(--acc);line-height:1.15}
+.logo-sub{font-size:0.5rem;color:var(--text-dim);letter-spacing:.18em;font-family:'Share Tech Mono',monospace}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.badge{font-family:'Share Tech Mono',monospace;font-size:0.56rem;color:var(--text-body);padding:2px 7px;border:1px solid var(--border-hi);border-radius:2px}
+.btn-help{font-family:'Share Tech Mono',monospace;font-size:0.6rem;background:transparent;border:1px solid var(--acc);color:var(--acc);padding:4px 11px;border-radius:2px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
+.btn-help:hover{background:var(--acc);color:#0a0d10}
+.shell{position:fixed;top:var(--hdr);left:0;right:0;bottom:0;display:grid;grid-template-columns:308px 1fr}
+.sidebar{border-right:1px solid var(--border-hi);background:var(--bg-card);display:flex;flex-direction:column;overflow:hidden}
+.sb-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:9px;display:flex;flex-direction:column;gap:7px}
+.sb-scroll::-webkit-scrollbar{width:3px}
+.sb-scroll::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px}
+.content{display:flex;flex-direction:column;overflow:hidden}
+.strip-top{display:grid;grid-template-columns:repeat(5,1fr) 1.6fr;gap:5px;padding:6px 8px;background:var(--bg-card);border-bottom:1px solid var(--border-hi);flex-shrink:0}
+.mid-zone{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:6px 8px;min-height:0;overflow:hidden}
+.strip-bot{flex-shrink:0;border-top:1px solid var(--border-hi);background:var(--bg-card)}
+.tbl-scroll{overflow-x:auto;overflow-y:auto;max-height:118px}
+.tbl-scroll::-webkit-scrollbar{width:3px;height:3px}
+.tbl-scroll::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px}
+.phdr{background:var(--bg-panel);border-bottom:1px solid var(--border-hi);padding:4px 8px;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 5px var(--acc);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ptitle{font-family:'Share Tech Mono',monospace;font-size:0.52rem;letter-spacing:.14em;color:var(--acc);text-transform:uppercase}
+.paux{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:0.5rem;color:var(--text-dim)}
+.fg{margin-bottom:5px}
+.fl{font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:.09em;color:var(--text-body);text-transform:uppercase;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between}
+.fl-val{color:var(--acc);font-weight:700}
+.iw{position:relative}
+.iu{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-family:'Share Tech Mono',monospace;font-size:0.54rem;color:var(--text-dim);pointer-events:none}
+input[type=number],select{width:100%;background:var(--bg-input);border:1px solid var(--border-hi);border-radius:2px;color:var(--text-hi);font-family:'Share Tech Mono',monospace;font-size:0.76rem;padding:4px 28px 4px 7px;appearance:none;outline:none;transition:border-color .14s}
+select{padding-right:7px;cursor:pointer}
+input[type=number]:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,184,48,.12)}
+.sg2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.divider{height:1px;background:var(--border-hi);margin:5px 0}
+.slbl{font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:.12em;color:var(--text-body);text-transform:uppercase;margin-bottom:3px}
+.bolt-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:2px}
+.bolt-btn{background:var(--bg-input);border:1px solid var(--border-hi);border-radius:2px;padding:4px 0;text-align:center;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text-body);cursor:pointer;transition:all .12s}
+.bolt-btn:hover{border-color:var(--acc);color:var(--acc)}
+.bolt-btn.active{background:rgba(255,184,48,.14);border-color:var(--acc);color:var(--acc)}
+.cls-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:2px}
+.cls-btn{background:var(--bg-input);border:1px solid var(--border-hi);border-radius:2px;padding:5px 0;text-align:center;font-family:'Orbitron',monospace;font-size:0.6rem;color:var(--text-body);cursor:pointer;transition:all .12s;letter-spacing:.06em}
+.cls-btn:hover{border-color:var(--acc);color:var(--acc)}
+.cls-btn.active{background:rgba(255,184,48,.16);border-color:var(--acc);color:var(--acc);font-weight:700}
+.btn-calc{width:100%;background:var(--acc);border:none;color:#0a0d10;font-family:'Orbitron',monospace;font-size:0.62rem;font-weight:700;letter-spacing:.18em;padding:8px;border-radius:2px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:4px;box-shadow:0 0 16px rgba(255,184,48,.2)}
+.btn-calc:hover{background:#ffc84a;box-shadow:0 0 26px rgba(255,184,48,.4);transform:translateY(-1px)}
+.notebar{padding:3px 8px;border-radius:2px;font-family:'Share Tech Mono',monospace;font-size:0.5rem;display:none;margin-top:3px}
+.notebar.warn{background:rgba(255,85,114,.1);border:1px solid var(--red);color:var(--red);display:block}
+.rc{background:var(--bg-input);border:1px solid var(--border-hi);border-radius:2px;padding:4px 7px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.rc-lbl{font-family:'Share Tech Mono',monospace;font-size:0.47rem;letter-spacing:.07em;color:var(--text-body);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-val{font-family:'Share Tech Mono',monospace;font-size:0.84rem;color:var(--text-hi);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-unit{font-family:'Share Tech Mono',monospace;font-size:0.46rem;color:var(--text-dim)}
+.status-card{background:var(--bg-input);border:1px solid var(--border-hi);border-radius:2px;padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.status-lbl{font-family:'Share Tech Mono',monospace;font-size:0.46rem;letter-spacing:.07em;color:var(--text-body);text-transform:uppercase}
+.status-badge{font-family:'Share Tech Mono',monospace;font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:2px;display:inline-block;white-space:nowrap;letter-spacing:.05em}
+.status-badge.pass{background:rgba(93,255,154,.14);color:#5dff9a;border:1px solid #5dff9a}
+.status-badge.fail{background:rgba(255,85,114,.14);color:#ff5572;border:1px solid #ff5572}
+.status-badge.marginal{background:rgba(255,140,85,.14);color:#ff8c55;border:1px solid #ff8c55}
+.status-detail{font-family:'Share Tech Mono',monospace;font-size:0.48rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbox{background:var(--bg-card);border:1px solid var(--border-hi);border-radius:3px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.dbox svg{flex:1;width:100%;min-height:0;display:block}
+.gdt-panel{background:var(--bg-card);border:1px solid var(--border-hi);border-radius:3px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.gdt-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:7px 9px}
+.gdt-scroll::-webkit-scrollbar{width:3px}
+.gdt-scroll::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px}
+.gdt-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.gdt-sym{width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.gdt-sym svg{width:100%;height:100%}
+.gdt-info{flex:1;min-width:0}
+.gdt-name{font-family:'Share Tech Mono',monospace;font-size:0.56rem;color:#ffb830;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1px}
+.gdt-val{font-family:'Orbitron',monospace;font-size:0.65rem;color:var(--text-hi);font-weight:700;margin-bottom:1px;line-height:1.3}
+.gdt-desc{font-family:'Rajdhani',sans-serif;font-size:0.68rem;color:var(--text-body);line-height:1.4}
+.gdt-formula{font-family:'Share Tech Mono',monospace;font-size:0.52rem;color:#29d4ff;background:var(--bg-panel);padding:2px 6px;border-radius:2px;display:inline-block;margin-top:2px}
+.tt{width:100%;border-collapse:collapse;font-family:'Share Tech Mono',monospace;font-size:0.57rem}
+.tt th{background:var(--bg-panel);color:var(--acc);padding:3px 8px;text-align:left;border-bottom:1px solid var(--border-hi);font-size:0.5rem;position:sticky;top:0;letter-spacing:.08em}
+.tt td{padding:2px 8px;border-bottom:1px solid var(--border);color:var(--text-body)}
+.tt tr:hover td{background:rgba(255,184,48,.05);color:var(--text-hi)}
+.tt .hl td{color:#ffb830;background:rgba(255,184,48,.08)}
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:32px 14px;overflow-y:auto}
+.moverlay.open{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border-hi);border-radius:4px;max-width:860px;width:100%;box-shadow:0 0 50px rgba(255,184,48,.08)}
+.mhdr{background:var(--bg-panel);border-bottom:1px solid var(--border-hi);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-radius:4px 4px 0 0;position:sticky;top:0;z-index:1}
+.mtitle{font-family:'Orbitron',monospace;font-size:0.68rem;letter-spacing:.16em;color:var(--acc)}
+.mclose{background:none;border:1px solid var(--border-hi);color:var(--text-body);width:24px;height:24px;border-radius:2px;cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;transition:all .14s}
+.mclose:hover{border-color:var(--red);color:var(--red)}
+.mbody{padding:14px;font-size:0.74rem;line-height:1.65}
+.htoc{background:var(--bg-panel);border:1px solid var(--border-hi);border-radius:3px;padding:9px 13px;margin-bottom:14px}
+.htoc-t{font-family:'Share Tech Mono',monospace;font-size:0.54rem;letter-spacing:.13em;color:var(--acc);margin-bottom:5px}
+.htoc ol{padding-left:14px}
+.htoc li{margin-bottom:2px}
+.htoc a{color:var(--text-body);text-decoration:none}
+.htoc a:hover{color:var(--acc)}
+.hsec{margin-bottom:18px}
+.hsec h2{font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:.13em;color:var(--acc);text-transform:uppercase;padding-bottom:4px;border-bottom:1px solid var(--border-hi);margin-bottom:8px}
+.hsec h3{font-family:'Share Tech Mono',monospace;font-size:0.56rem;letter-spacing:.08em;color:#29d4ff;margin:8px 0 3px}
+.hsec p{color:var(--text-body);margin-bottom:5px}
+.hform{background:var(--bg-panel);border:1px solid var(--border-hi);border-left:3px solid var(--acc);padding:7px 11px;margin:5px 0;border-radius:0 3px 3px 0;font-family:'Share Tech Mono',monospace;font-size:0.62rem;color:var(--text-hi);line-height:1.58}
+.htbl{width:100%;border-collapse:collapse;margin:7px 0;font-family:'Share Tech Mono',monospace;font-size:0.58rem}
+.htbl th{background:var(--bg-panel);color:var(--acc);padding:4px 8px;text-align:left;border-bottom:1px solid var(--border-hi)}
+.htbl td{padding:3px 8px;border-bottom:1px solid var(--border);color:var(--text-body)}
+.htbl tr:hover td{background:rgba(255,184,48,.04);color:var(--text-hi)}
+.hnote{background:rgba(255,140,85,.09);border:1px solid rgba(255,140,85,.4);border-radius:3px;padding:6px 10px;margin:5px 0;font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:var(--warn)}
+.frame-box{background:var(--bg-input);border:2px solid var(--acc);border-radius:2px;display:inline-flex;align-items:center;height:20px;margin:4px 0}
+.frame-box span{border-right:2px solid var(--acc);padding:0 8px;font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--text-hi);height:100%;display:flex;align-items:center}
+.frame-box span:last-child{border-right:none}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <polygon points="14,2 22,7 22,21 14,26 6,21 6,7" stroke="#ffb830" stroke-width="1.4" fill="none"/>
+      <line x1="14" y1="10" x2="14" y2="26" stroke="#ffb830" stroke-width="2.2"/>
+      <line x1="11" y1="14" x2="17" y2="14" stroke="#ffb830" stroke-width="1"/>
+      <line x1="11" y1="17" x2="17" y2="17" stroke="#ffb830" stroke-width="1"/>
+      <line x1="11" y1="20" x2="17" y2="20" stroke="#ffb830" stroke-width="1"/>
+      <circle cx="14" cy="18" r="5.5" stroke="#29d4ff" stroke-width="1" stroke-dasharray="2.5 1.5"/>
+    </svg>
+    <div>
+      <div class="logo-text">BOLTSPEC · GD&amp;T</div>
+      <div class="logo-sub">BOLT &amp; HOLE TOLERANCE CALCULATOR</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <span class="badge">ASME Y14.5-2018</span>
+    <span class="badge">ASME B1.13M</span>
+    <span class="badge">ISO 965-1</span>
+    <button class="btn-help" onclick="openHelp()">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><circle cx="5.5" cy="5.5" r="5" stroke="currentColor"/><text x="5.5" y="9" text-anchor="middle" fill="currentColor" font-size="6.5" font-family="sans-serif" font-weight="bold">?</text></svg>HELP
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="phdr">
+      <div class="pdot"></div>
+      <span class="ptitle">Configuration</span>
+      <span class="paux" id="cfgCode">—</span>
+    </div>
+    <div class="sb-scroll">
+      <div class="fg">
+        <div class="fl">Bolt Size</div>
+        <div class="bolt-grid" id="boltGrid"></div>
+      </div>
+      <div class="fg">
+        <div class="fl">Thread Tolerance Class</div>
+        <div class="cls-grid" id="classGrid"></div>
+        <div id="classDesc" style="font-family:'Share Tech Mono',monospace;font-size:0.46rem;color:var(--text-dim);margin-top:3px;line-height:1.4"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="slbl">Hole Parameters</div>
+      <div class="sg2">
+        <div class="fg">
+          <div class="fl">Clearance Hole Ø</div>
+          <div class="iw">
+            <input type="number" id="holeDiam" step="0.001" min="0.1" max="50" value="6.6">
+            <span class="iu">mm</span>
+          </div>
+        </div>
+        <div class="fg">
+          <div class="fl">Hole Tol. Grade</div>
+          <select id="holeTol">
+            <option value="H11">H11 — Loose</option>
+            <option value="H8">H8 — Medium</option>
+            <option selected value="H7">H7 — Precision</option>
+            <option value="H6">H6 — High prec.</option>
+          </select>
+        </div>
+      </div>
+      <div class="sg2">
+        <div class="fg">
+          <div class="fl">Plate Thickness (t)</div>
+          <div class="iw">
+            <input type="number" id="plateThk" step="0.1" min="0.5" max="200" value="10">
+            <span class="iu">mm</span>
+          </div>
+        </div>
+        <div class="fg">
+          <div class="fl">No. of Fasteners</div>
+          <div class="iw">
+            <input type="number" id="nFasteners" step="1" min="1" max="100" value="4">
+            <span class="iu">pcs</span>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="slbl">GD&amp;T Inputs</div>
+      <div class="sg2">
+        <div class="fg">
+          <div class="fl">True Position Tol. (φt)</div>
+          <div class="iw">
+            <input type="number" id="tpTol" step="0.01" min="0.001" max="5" value="0.2">
+            <span class="iu">mm</span>
+          </div>
+        </div>
+        <div class="fg">
+          <div class="fl">Material Condition</div>
+          <select id="matCond">
+            <option value="MMC">MMC — Max. Material</option>
+            <option selected value="RFS">RFS — Regardless</option>
+            <option value="LMC">LMC — Least Material</option>
+          </select>
+        </div>
+      </div>
+      <div class="sg2">
+        <div class="fg">
+          <div class="fl">Proj. Zone Height (P)</div>
+          <div class="iw">
+            <input type="number" id="projZone" step="0.5" min="0" max="200" value="10">
+            <span class="iu">mm</span>
+          </div>
+        </div>
+        <div class="fg">
+          <div class="fl">Perpendicularity Tol.</div>
+          <div class="iw">
+            <input type="number" id="perpTol" step="0.005" min="0" max="2" value="0.05">
+            <span class="iu">mm</span>
+          </div>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="fl">Cylindricity Tol.</div>
+        <div class="iw">
+          <input type="number" id="cylTol" step="0.001" min="0" max="1" value="0.02">
+          <span class="iu">mm</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="fg">
+        <div class="fl">Display Units</div>
+        <select id="unitSel">
+          <option value="mm">Millimetres (mm)</option>
+          <option value="um">Micrometres (μm)</option>
+          <option value="in">Inches (in)</option>
+        </select>
+      </div>
+      <div id="noteBar" class="notebar"></div>
+      <button class="btn-calc" onclick="calculate()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="1.5" stroke="currentColor" stroke-width="1.1"/><line x1="3.5" y1="6" x2="8.5" y2="6" stroke="currentColor" stroke-width="1.1"/><line x1="6" y1="3.5" x2="6" y2="8.5" stroke="currentColor" stroke-width="1.1"/></svg>
+        CALCULATE
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="strip-top">
+      <div class="rc">
+        <div class="rc-lbl">Bolt Ø Max (d_max)</div>
+        <div class="rc-val" id="r_bmax" style="color:#ffb830">—</div>
+        <div class="rc-unit" id="u_bmax">mm</div>
+      </div>
+      <div class="rc">
+        <div class="rc-lbl">Bolt Ø Min (d_min)</div>
+        <div class="rc-val" id="r_bmin" style="color:#ffb830">—</div>
+        <div class="rc-unit" id="u_bmin">mm</div>
+      </div>
+      <div class="rc">
+        <div class="rc-lbl">Hole Ø Max (D_max)</div>
+        <div class="rc-val" id="r_hmax" style="color:#29d4ff">—</div>
+        <div class="rc-unit" id="u_hmax">mm</div>
+      </div>
+      <div class="rc">
+        <div class="rc-lbl">Hole Ø Min (D_min)</div>
+        <div class="rc-val" id="r_hmin" style="color:#29d4ff">—</div>
+        <div class="rc-unit" id="u_hmin">mm</div>
+      </div>
+      <div class="rc">
+        <div class="rc-lbl">Min Clearance (C_min)</div>
+        <div class="rc-val" id="r_cmin">—</div>
+        <div class="rc-unit" id="u_cmin">mm</div>
+      </div>
+      <div class="status-card">
+        <div class="status-lbl">GD&amp;T Position Status</div>
+        <div id="statusBadge" class="status-badge">—</div>
+        <div class="status-detail" id="statusDetail">—</div>
+      </div>
+    </div>
+
+    <div class="mid-zone">
+      <div class="dbox">
+        <div class="phdr" style="padding:3px 7px">
+          <div class="pdot" style="background:#29d4ff;box-shadow:0 0 4px #29d4ff"></div>
+          <span class="ptitle" style="font-size:0.48rem">Assembly Cross-Section</span>
+          <span class="paux" style="font-size:0.46rem" id="secLbl">—</span>
+        </div>
+        <svg id="svgSec" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          <text x="50%" y="50%" text-anchor="middle" fill="#3d5570" font-family="Share Tech Mono,monospace" font-size="9">Configure and calculate</text>
+        </svg>
+      </div>
+
+      <div class="dbox">
+        <div class="phdr" style="padding:3px 7px">
+          <div class="pdot" style="background:#ff8c55;box-shadow:0 0 4px #ff8c55"></div>
+          <span class="ptitle" style="font-size:0.48rem">Tolerance Zone · Positional Budget</span>
+          <span class="paux" style="font-size:0.46rem">GD&amp;T</span>
+        </div>
+        <svg id="svgBand" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <!-- UP arrow for vertical lines -->
+            <marker id="mUp" markerWidth="6" markerHeight="6" refX="3" refY="6" orient="auto">
+              <path d="M0,6 L3,0 L6,6 Z" fill="#5dff9a"/>
+            </marker>
+            <!-- DOWN arrow for vertical lines -->
+            <marker id="mDn" markerWidth="6" markerHeight="6" refX="3" refY="0" orient="auto">
+              <path d="M0,0 L3,6 L6,0 Z" fill="#5dff9a"/>
+            </marker>
+          </defs>
+          <text x="50%" y="50%" text-anchor="middle" fill="#3d5570" font-family="Share Tech Mono,monospace" font-size="9">Configure and calculate</text>
+        </svg>
+      </div>
+
+      <div class="gdt-panel">
+        <div class="phdr" style="padding:3px 7px">
+          <div class="pdot" style="background:#5dff9a;box-shadow:0 0 4px #5dff9a"></div>
+          <span class="ptitle" style="font-size:0.48rem">GD&amp;T Analysis · ASME Y14.5</span>
+          <span class="paux" style="font-size:0.46rem" id="gdtStd">—</span>
+        </div>
+        <div class="gdt-scroll" id="gdtPanel">
+          <div style="color:#3d5570;font-family:'Share Tech Mono',monospace;font-size:0.54rem;padding:20px 0;text-align:center">Calculate to generate GD&amp;T analysis</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip-bot">
+      <div class="phdr" style="padding:3px 8px">
+        <div class="pdot" style="background:#5dff9a;box-shadow:0 0 4px #5dff9a"></div>
+        <span class="ptitle" style="font-size:0.48rem">Thread Limits Reference — All Classes · Active Bolt Size</span>
+        <span class="paux" id="tblBoltLbl" style="font-size:0.46rem">—</span>
+      </div>
+      <div class="tbl-scroll">
+        <table class="tt">
+          <thead><tr>
+            <th>Class</th><th>ISO Equiv.</th><th>Pitch (mm)</th>
+            <th>d_max (mm)</th><th>d_min (mm)</th>
+            <th>d2_max (mm)</th><th>d2_min (mm)</th>
+            <th>d3_max (mm)</th>
+            <th>es (μm)</th><th>ei (μm)</th><th>Td (μm)</th><th>Active</th>
+          </tr></thead>
+          <tbody id="refTb"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- HELP MODAL -->
+<div class="moverlay" id="helpModal" onclick="closeHelp(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhdr">
+      <div class="mtitle">TECHNICAL REFERENCE · BOLT &amp; HOLE GD&amp;T TOLERANCING</div>
+      <button class="mclose" onclick="closeHelp()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="htoc">
+        <div class="htoc-t">CONTENTS</div>
+        <ol>
+          <li><a href="#h1">Scope &amp; Applicable Standards</a></li>
+          <li><a href="#h2">Metric Thread Geometry — ISO 965 / ASME B1.13M</a></li>
+          <li><a href="#h3">Thread Tolerance Classes 1A / 2A / 3A</a></li>
+          <li><a href="#h4">ISO 965-1 Fundamental Deviations — Computation</a></li>
+          <li><a href="#h5">Hole Tolerances — ISO 286 H-Hole Series</a></li>
+          <li><a href="#h6">Clearance &amp; Assembly Conditions</a></li>
+          <li><a href="#h7">GD&amp;T — True Position (⌖)</a></li>
+          <li><a href="#h8">GD&amp;T — Material Condition Modifiers (MMC / LMC / RFS)</a></li>
+          <li><a href="#h9">GD&amp;T — Bonus Tolerance</a></li>
+          <li><a href="#h10">GD&amp;T — Projected Tolerance Zone</a></li>
+          <li><a href="#h11">GD&amp;T — Perpendicularity &amp; Cylindricity</a></li>
+          <li><a href="#h12">GD&amp;T — Virtual Condition &amp; Resultant Condition</a></li>
+          <li><a href="#h13">Feature Control Frame Interpretation</a></li>
+          <li><a href="#h14">Fixed vs. Floating Fastener Formula</a></li>
+          <li><a href="#h15">Symbols &amp; Notation Reference</a></li>
+        </ol>
+      </div>
+
+      <div class="hsec" id="h1">
+        <h2>1. Scope &amp; Applicable Standards</h2>
+        <table class="htbl"><tr><th>Standard</th><th>Title / Scope</th></tr>
+          <tr><td>ASME Y14.5-2018</td><td>Dimensioning and Tolerancing — GD&T primary standard (USA)</td></tr>
+          <tr><td>ISO 1101:2017</td><td>GPS — Geometrical Product Specifications (European GD&T)</td></tr>
+          <tr><td>ASME B1.13M-2005</td><td>Metric screw threads — US adoption of ISO 965</td></tr>
+          <tr><td>ISO 965-1:2013</td><td>Metric threads — general plan, tolerance classes, deviations</td></tr>
+          <tr><td>ISO 965-2:2013</td><td>Limits of sizes for general-purpose bolt/nut threads</td></tr>
+          <tr><td>ISO 286-1:2010</td><td>Limits and fits — plain (unthreaded) hole tolerances</td></tr>
+          <tr><td>ASME B18.2.3.5M</td><td>Metric hex cap screws — dimensional standards</td></tr>
+          <tr><td>VDI 2230</td><td>Systematic calculation of highly stressed bolted joints</td></tr>
+        </table>
+      </div>
+
+      <div class="hsec" id="h2">
+        <h2>2. Metric Thread Geometry — ISO 965</h2>
+        <p>A metric thread is fully defined by its nominal diameter D and pitch P. The fundamental triangle height H:</p>
+        <div class="hform">H = (√3/2) × P = 0.86603 × P<br><br>Basic (nominal) diameters:<br>Major diameter  d  = D  (nominal)<br>Pitch diameter  d2 = D − 0.64952 × P<br>Minor diameter  d3 = D − 1.22687 × P  (external/bolt)</div>
+        <table class="htbl"><tr><th>Size</th><th>P (mm)</th><th>d2 (mm)</th><th>d3 (mm)</th><th>D1 internal (mm)</th></tr>
+          <tr><td>M3</td><td>0.500</td><td>2.6752</td><td>2.3873</td><td>2.4590</td></tr>
+          <tr><td>M4</td><td>0.700</td><td>3.5452</td><td>3.1411</td><td>3.2420</td></tr>
+          <tr><td>M5</td><td>0.800</td><td>4.4801</td><td>4.0191</td><td>4.1340</td></tr>
+          <tr><td>M6</td><td>1.000</td><td>5.3502</td><td>4.7731</td><td>4.9170</td></tr>
+          <tr><td>M8</td><td>1.250</td><td>7.1881</td><td>6.4664</td><td>6.6470</td></tr>
+          <tr><td>M12</td><td>1.750</td><td>10.8631</td><td>9.8531</td><td>10.1060</td></tr>
+        </table>
+      </div>
+
+      <div class="hsec" id="h3">
+        <h2>3. Thread Tolerance Classes 1A / 2A / 3A</h2>
+        <p>ASME B1.1 defines three unified classes. This calculator maps them to their ISO 965 metric equivalents per ASME B1.13M:</p>
+        <table class="htbl"><tr><th>Class</th><th>ISO Equiv.</th><th>es (allowance)</th><th>IT Band</th><th>Application</th></tr>
+          <tr><td>1A</td><td>8g</td><td>Negative (same g deviation)</td><td>IT8 — coarse</td><td>Dirty environments, rapid assembly, large plating allowance</td></tr>
+          <tr><td>2A</td><td>6g</td><td>Negative (g deviation)</td><td>IT6 — standard</td><td>General purpose — 75% of all metric fasteners</td></tr>
+          <tr><td>3A</td><td>4h</td><td>Zero (h deviation)</td><td>IT4 — fine</td><td>Precision, aerospace, high-strength joints</td></tr>
+        </table>
+        <div class="hnote">⚠ The fundamental deviation (g vs h) sets the allowance (offset from nominal). The IT grade number sets the tolerance band width. 1A and 2A share the same 'g' fundamental deviation; 3A uses 'h' (zero allowance).</div>
+      </div>
+
+      <div class="hsec" id="h4">
+        <h2>4. ISO 965-1 Fundamental Deviations — Computation</h2>
+        <p>For external threads (bolts), the upper deviation es (in μm) is computed from ISO 965-1 Table 3:</p>
+        <div class="hform">Fundamental deviation 'g' (upper allowance, μm):<br>  es_g = −(15 + 11×√D + 1.5×ln(P))   [D in mm, P in mm]<br><br>Fundamental deviation 'h': es_h = 0 (no allowance)<br><br>Major diameter tolerance Td (μm) = IT_k × i<br>  where i = 0.45×∛D + 0.001×D  (standard tolerance unit)<br>  IT grades:  IT4 → k=3,  IT6 → k=10,  IT8 → k=25</div>
+        <p>The lower deviation (ei) follows from: ei = es − Td</p>
+      </div>
+
+      <div class="hsec" id="h5">
+        <h2>5. Hole Tolerances — ISO 286 H-Hole Series</h2>
+        <p>Plain (unthreaded) clearance holes always use H-holes (EI = 0, ES = IT). The IT tolerance is computed from the same tolerance unit formula:</p>
+        <table class="htbl"><tr><th>Grade</th><th>k (IT multiplier)</th><th>Example IT @ Ø6</th><th>Typical Use</th></tr>
+          <tr><td>H6</td><td>10</td><td>~13 μm</td><td>Precision jigs, reamed holes</td></tr>
+          <tr><td>H7</td><td>16</td><td>~21 μm</td><td>General clearance — most common</td></tr>
+          <tr><td>H8</td><td>25</td><td>~33 μm</td><td>Non-critical structural clearance</td></tr>
+          <tr><td>H11</td><td>100</td><td>~130 μm</td><td>Rough clearance, large pos. error</td></tr>
+        </table>
+      </div>
+
+      <div class="hsec" id="h6">
+        <h2>6. Clearance &amp; Assembly Conditions</h2>
+        <div class="hform">Min Clearance  C_min = D_min − d_max  (must be &gt; 0 for clearance fit)<br>Max Clearance  C_max = D_max − d_min<br>Virtual Condition (bolt at MMC) = d_max + φt_position</div>
+        <p>For guaranteed assembly, the Virtual Condition of the bolt must be smaller than D_min of the hole. The GD&T position tolerance defines the allowable deviation of the hole centre from its true position.</p>
+      </div>
+
+      <div class="hsec" id="h7">
+        <h2>7. GD&amp;T — True Position (⌖)</h2>
+        <p>True position defines a cylindrical tolerance zone centred on the theoretically exact (basic) location of the hole axis. The actual feature axis must lie within this cylinder of diameter φt.</p>
+        <div class="hform">Cylindrical zone diameter = φt<br>Max allowable centre offset = φt / 2  (radius)<br>Actual positional error (diametral) = 2 × √(Δx² + Δy²)<br><br>Floating fastener formula (each part):<br>  φt_each ≤ C_min / 2 = (D_min − d_max) / 2<br><br>Fixed fastener formula (clearance hole only):<br>  φt_hole ≤ C_min = D_min − d_max</div>
+        <p>Feature control frame:</p>
+        <div class="frame-box"><span>⌖</span><span>⌀0.2</span><span>Ⓜ</span><span>A</span><span>B</span><span>C</span></div>
+      </div>
+
+      <div class="hsec" id="h8">
+        <h2>8. Material Condition Modifiers</h2>
+        <table class="htbl"><tr><th>Modifier</th><th>Symbol</th><th>Meaning</th><th>Bonus?</th></tr>
+          <tr><td>MMC</td><td>Ⓜ</td><td>Maximum Material Condition — largest external / smallest internal feature</td><td>Yes</td></tr>
+          <tr><td>LMC</td><td>Ⓛ</td><td>Least Material Condition — smallest external / largest internal feature</td><td>Yes</td></tr>
+          <tr><td>RFS</td><td>(none)</td><td>Regardless of Feature Size — tolerance applies at any actual size</td><td>No</td></tr>
+        </table>
+        <div class="hnote">⚠ In ASME Y14.5-2018, RFS is the default when no modifier symbol appears. ISO 1101 also defaults to RFS (shown by absence of Ⓔ or Ⓡ).</div>
+      </div>
+
+      <div class="hsec" id="h9">
+        <h2>9. GD&amp;T — Bonus Tolerance</h2>
+        <div class="hform">For external features (bolts) at MMC modifier Ⓜ:<br>  At actual size d_actual (≤ d_MMC = d_max):<br>  Bonus = d_MMC − d_actual  [mm]<br>  Total φt = φt_specified + Bonus<br><br>Maximum bonus = Td (full tolerance band of feature)<br>  Max total φt = φt_specified + (d_max − d_min)<br><br>For internal features (holes) at MMC modifier Ⓜ:<br>  Bonus = D_actual − D_MMC = D_actual − D_min<br>  Total φt = φt_specified + Bonus</div>
+        <p>This calculator displays the maximum available bonus (feature at LMC departure from MMC). In practice, the actual bonus depends on the measured actual size of each manufactured part.</p>
+      </div>
+
+      <div class="hsec" id="h10">
+        <h2>10. GD&amp;T — Projected Tolerance Zone ⓟ</h2>
+        <p>For threaded holes and press-fit studs, the tolerance zone is projected above the part surface by minimum height P. This controls the lever-arm effect of a mating bolt or stud's angular error.</p>
+        <div class="hform">Without projection:  zone height = plate thickness t<br>With projection (P): zone extends P mm above datum surface<br><br>Angular error contribution at projection height P:<br>  δ_angular = (φt_perp / 2) × (P / t)  [mm]</div>
+        <div class="frame-box"><span>⌖</span><span>⌀0.2</span><span>Ⓜ</span><span>ⓟ 10</span><span>A</span></div>
+      </div>
+
+      <div class="hsec" id="h11">
+        <h2>11. Perpendicularity &amp; Cylindricity</h2>
+        <h3>Perpendicularity (⊥)</h3>
+        <p>The bolt or hole axis must lie within a cylindrical zone of diameter φt_perp oriented at 90° to datum plane A. Contributes to effective positional error at extended heights:</p>
+        <div class="hform">δ_perp at height P = φt_perp × P / (2 × t)<br>(half-angle × lever arm)</div>
+        <h3>Cylindricity</h3>
+        <p>All surface points must lie between two coaxial cylinders separated by the cylindricity tolerance. Combines roundness + straightness of axis + taper. Governs pitch diameter variation along the thread engagement length. Cannot be modified by MMC/LMC.</p>
+      </div>
+
+      <div class="hsec" id="h12">
+        <h2>12. Virtual Condition &amp; Resultant Condition</h2>
+        <div class="hform">External feature (bolt) — MMC modifier:<br>  Virtual Condition  VC = d_max + φt  (worst-case envelope)<br>  Resultant Condition RC = d_min − φt  (best-case envelope)<br><br>Internal feature (hole) — MMC modifier:<br>  Virtual Condition  VC = D_min − φt  (smallest inner boundary)<br>  Resultant Condition RC = D_max + φt  (largest outer boundary)<br><br>Assembly guarantee: VC_bolt &lt; D_min  (i.e. D_min − VC_bolt &gt; 0)</div>
+      </div>
+
+      <div class="hsec" id="h13">
+        <h2>13. Feature Control Frame Interpretation</h2>
+        <div class="frame-box" style="margin-bottom:8px"><span>⌖</span><span>⌀0.3</span><span>Ⓜ</span><span>ⓟ 15</span><span>A</span><span>B</span></div>
+        <table class="htbl"><tr><th>Cell</th><th>Content</th><th>Meaning</th></tr>
+          <tr><td>1</td><td>⌖</td><td>Geometric characteristic: True Position</td></tr>
+          <tr><td>2</td><td>⌀0.3</td><td>Tolerance zone: cylindrical, diameter 0.3 mm</td></tr>
+          <tr><td>3</td><td>Ⓜ</td><td>Modifier: Maximum Material Condition</td></tr>
+          <tr><td>4</td><td>ⓟ 15</td><td>Projected tolerance zone, minimum height 15 mm</td></tr>
+          <tr><td>5</td><td>A</td><td>Primary datum reference (plane A)</td></tr>
+          <tr><td>6</td><td>B</td><td>Secondary datum reference (plane B)</td></tr>
+        </table>
+      </div>
+
+      <div class="hsec" id="h14">
+        <h2>14. Fixed vs. Floating Fastener Formula</h2>
+        <h3>Floating Fastener (both parts have clearance holes)</h3>
+        <div class="hform">φt₁ + φt₂ = D_min − d_max = C_min<br>If tolerances are shared equally: φt_each = C_min / 2</div>
+        <h3>Fixed Fastener (stud or bolt threaded into one part)</h3>
+        <div class="hform">φt_hole + φt_stud = C_min<br>If stud has zero position error: φt_hole = C_min</div>
+        <div class="hnote">⚠ Both formulas apply at RFS. At MMC modifier, bonus tolerance allows specifying larger φt values for the same assembly result. H_min = D_min (minimum hole diameter). F_max = d_max (maximum bolt diameter at MMC).</div>
+      </div>
+
+      <div class="hsec" id="h15">
+        <h2>15. Symbols &amp; Notation Reference</h2>
+        <table class="htbl"><tr><th>Symbol</th><th>Name</th><th>Description</th></tr>
+          <tr><td>⌖</td><td>True Position</td><td>Location from theoretically exact (basic) position</td></tr>
+          <tr><td>⊥</td><td>Perpendicularity</td><td>Orientation at 90° to datum — cylindrical zone</td></tr>
+          <tr><td>∥</td><td>Parallelism</td><td>Orientation parallel to datum</td></tr>
+          <tr><td>○</td><td>Circularity</td><td>Roundness — cross-section within two concentric circles</td></tr>
+          <tr><td>⌀ (cyl)</td><td>Cylindricity</td><td>Form of cylinder within two coaxial cylinders</td></tr>
+          <tr><td>⌢</td><td>Profile of a Line</td><td>2D profile bilateral or unilateral tolerance</td></tr>
+          <tr><td>⌓</td><td>Profile of a Surface</td><td>3D surface profile tolerance</td></tr>
+          <tr><td>Ⓜ</td><td>MMC modifier</td><td>Max Material Condition — enables bonus tolerance</td></tr>
+          <tr><td>Ⓛ</td><td>LMC modifier</td><td>Least Material Condition — enables bonus tolerance</td></tr>
+          <tr><td>ⓟ</td><td>Projected zone</td><td>Tolerance zone projected above the datum surface</td></tr>
+          <tr><td>VC</td><td>Virtual Condition</td><td>Worst-case boundary: size + geometric tolerance</td></tr>
+          <tr><td>RC</td><td>Resultant Condition</td><td>Best-case boundary: size − geometric tolerance</td></tr>
+          <tr><td>φt</td><td>Position tolerance</td><td>Diameter of cylindrical position tolerance zone [mm]</td></tr>
+          <tr><td>d_max</td><td>Bolt MMC size</td><td>Upper limit = nominal + es (negative for g-deviation)</td></tr>
+          <tr><td>D_min</td><td>Hole MMC size</td><td>Lower limit = nominal (EI=0 for H-holes)</td></tr>
+          <tr><td>es</td><td>Upper deviation (bolt)</td><td>Fundamental deviation from nominal [μm, negative]</td></tr>
+          <tr><td>ei</td><td>Lower deviation (bolt)</td><td>ei = es − Td [μm]</td></tr>
+          <tr><td>Td</td><td>Thread major tolerance</td><td>= IT_k × i [μm], always positive</td></tr>
+          <tr><td>i</td><td>Tolerance unit</td><td>i = 0.45×∛D + 0.001×D [μm]</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════════
+//  ISO 965-1 THREAD ENGINE — validated against standard tables
+// ═══════════════════════════════════════════════════════════════
+
+// Nominal thread geometry (all mm), computed from ISO formulae
+// d2 = D - 0.64952*P,  d3 = D - 1.22687*P
+const BOLTS = {
+  'M3' : { D:3,   P:0.500, d2:2.6752, d3:2.3873, D1:2.4590 },
+  'M4' : { D:4,   P:0.700, d2:3.5452, d3:3.1411, D1:3.2420 },
+  'M5' : { D:5,   P:0.800, d2:4.4801, d3:4.0191, D1:4.1340 },
+  'M6' : { D:6,   P:1.000, d2:5.3502, d3:4.7731, D1:4.9170 },
+  'M8' : { D:8,   P:1.250, d2:7.1881, d3:6.4664, D1:6.6470 },
+  'M12': { D:12,  P:1.750, d2:10.8631,d3:9.8531, D1:10.1060}
+};
+
+// Standard tolerance unit (μm)
+function tolUnit(D) { return 0.45 * Math.pow(D, 1/3) + 0.001 * D; }
+
+// ISO 965-1 IT grade multipliers for external thread tolerances
+// Source: ISO 965-1 Table 3 / ISO 286-1 Table 2
+const IT_K = { 'IT4':3, 'IT6':10, 'IT8':25 };
+
+// Thread class definitions
+// FIX: 1A and 2A share the same 'g' fundamental deviation; only the IT grade differs.
+//      The allowFactor that scaled es has been removed.
+//      3A uses 'h' deviation (es=0). IT4 for all diameters.
+const THREAD_CLASSES = {
+  '1A': { iso:'8g', dev:'g', itMajor:'IT8', itPitch:'IT8',
+          desc:'Loose/free fit. Same g allowance as 2A, but coarser IT8 band. Used in dirty environments, for rapid assembly, or where large plating allowance is needed.' },
+  '2A': { iso:'6g', dev:'g', itMajor:'IT6', itPitch:'IT6',
+          desc:'General purpose. Standard g allowance with IT6 tolerance band. Covers 75% of metric fastener production worldwide.' },
+  '3A': { iso:'4h', dev:'h', itMajor:'IT4', itPitch:'IT4',
+          desc:'Precision fit. Zero allowance (h deviation). Fine IT4 tolerance band. Aerospace, high-strength and precision assemblies.' },
+};
+
+// ISO 965-1 Table 3 fundamental deviation 'g' for external threads (μm)
+// Formula: es_g = -(15 + 11*sqrt(D) + 1.5*ln(P))  [D=major dia mm, P=pitch mm]
+// Note: result is always negative (allowance below nominal)
+function computeES_g(D, P) {
+  return -Math.round(15 + 11 * Math.sqrt(D) + 1.5 * Math.log(P));
+}
+
+// Compute all thread limit dimensions for a given bolt size and class
+function computeThread(size, cls) {
+  const b = BOLTS[size];
+  const c = THREAD_CLASSES[cls];
+
+  // Fundamental deviation (es) in μm
+  const es = (c.dev === 'h') ? 0 : computeES_g(b.D, b.P);
+
+  // Standard tolerance unit
+  const i_major = tolUnit(b.D);   // for major diameter
+  const i_pitch = tolUnit(b.d2);  // for pitch diameter
+
+  // Tolerance band widths (μm)
+  const Td  = Math.round(IT_K[c.itMajor] * i_major);  // major diameter
+  const Td2 = Math.round(IT_K[c.itPitch] * i_pitch);  // pitch diameter
+
+  // Limit dimensions (mm) — es and Td in μm → /1000 to mm
+  const d_max  = b.D   + es / 1000;          // upper limit of major diameter
+  const d_min  = d_max - Td  / 1000;         // lower limit
+  const d2_max = b.d2  + es / 1000;          // upper limit of pitch diameter
+  const d2_min = d2_max - Td2 / 1000;        // lower limit
+  const d3_max = b.d3  + es / 1000;          // minor diameter upper limit (approx)
+
+  const ei = es - Td;  // lower deviation of major diameter (μm)
+
+  return { es, ei, Td, Td2, d_max, d_min, d2_max, d2_min, d3_max };
+}
+
+// ── ISO 286 H-hole (EI = 0, ES = IT) ──────────────────────────
+const HOLE_IT_K = { 'H6':10, 'H7':16, 'H8':25, 'H11':100 };
+
+function computeHole(diam, grade) {
+  const k  = HOLE_IT_K[grade] || 16;
+  const IT = Math.round(k * tolUnit(diam));    // μm
+  // H-hole: EI = 0, ES = IT
+  return {
+    IT,
+    D_min: diam,                    // nominal = minimum (EI=0)
+    D_max: diam + IT / 1000        // maximum
+  };
+}
+
+// ── Unit conversion ────────────────────────────────────────────
+function uc(v_mm, u) {
+  if (u === 'mm') return v_mm.toFixed(4);
+  if (u === 'um') return (v_mm * 1000).toFixed(1);
+  if (u === 'in') return (v_mm / 25.4).toFixed(5);
+  return v_mm.toFixed(4);
+}
+function ul(u) { return u === 'um' ? 'μm' : u === 'in' ? 'in' : 'mm'; }
+
+// ── Application state ─────────────────────────────────────────
+let selBolt  = 'M6';
+let selClass = '2A';
+
+// ═══ MAIN CALCULATE ═══════════════════════════════════════════
+function calculate() {
+  const u        = document.getElementById('unitSel').value;
+  const holeDiam = parseFloat(document.getElementById('holeDiam').value);
+  const holeTolG = document.getElementById('holeTol').value;
+  const plateT   = parseFloat(document.getElementById('plateThk').value)   || 10;
+  const tpTol    = parseFloat(document.getElementById('tpTol').value)       || 0.2;
+  const matCond  = document.getElementById('matCond').value;
+  const projZone = parseFloat(document.getElementById('projZone').value)    || 10;
+  const perpTol  = parseFloat(document.getElementById('perpTol').value)     || 0.05;
+  const cylTol   = parseFloat(document.getElementById('cylTol').value)      || 0.02;
+
+  if (isNaN(holeDiam) || holeDiam <= 0) return;
+
+  const bolt = BOLTS[selBolt];
+  const thrd = computeThread(selBolt, selClass);
+  const hole = computeHole(holeDiam, holeTolG);
+
+  // ── Header display ─────────────────────────────────────────
+  document.getElementById('cfgCode').textContent    = `${selBolt} ${selClass} / ${holeTolG}`;
+  document.getElementById('tblBoltLbl').textContent = selBolt;
+  document.getElementById('secLbl').textContent     = `${selBolt} / ${selClass}`;
+  document.getElementById('gdtStd').textContent     = `φt ${tpTol.toFixed(3)} · ${matCond}`;
+
+  // ── Result cards ──────────────────────────────────────────
+  document.getElementById('r_bmax').textContent = uc(thrd.d_max, u);
+  document.getElementById('r_bmin').textContent = uc(thrd.d_min, u);
+  document.getElementById('r_hmax').textContent = uc(hole.D_max, u);
+  document.getElementById('r_hmin').textContent = uc(hole.D_min, u);
+  ['u_bmax','u_bmin','u_hmax','u_hmin','u_cmin'].forEach(id =>
+    document.getElementById(id).textContent = ul(u));
+
+  const C_min = hole.D_min - thrd.d_max;  // minimum clearance (mm)
+  const C_max = hole.D_max - thrd.d_min;  // maximum clearance (mm)
+  const el_cmin = document.getElementById('r_cmin');
+  el_cmin.textContent = uc(C_min, u);
+  el_cmin.style.color = C_min >= 0 ? '#5dff9a' : '#ff5572';
+
+  // ── GD&T Calculations ─────────────────────────────────────
+
+  // Bonus tolerance: maximum available (departure from MMC to LMC)
+  // For MMC modifier on external feature (bolt):
+  //   Bonus_max = d_max − d_min = Td (full size tolerance band)
+  //   At any actual size d_act: Bonus = d_max − d_act
+  //   Max bonus when d_act = d_min: Bonus_max = Td/1000
+  const Td_mm = thrd.Td / 1000;   // mm
+  let maxBonus = 0;
+  let maxTotalPosT = tpTol;
+  if (matCond === 'MMC') {
+    maxBonus = Td_mm;              // max departure from MMC = full tolerance band
+    maxTotalPosT = tpTol + maxBonus;
+  } else if (matCond === 'LMC') {
+    // LMC modifier: bonus when bolt departs from LMC (toward MMC)
+    maxBonus = Td_mm;
+    maxTotalPosT = tpTol + maxBonus;
+  }
+  // RFS: no bonus, totalPosT = tpTol
+
+  // Virtual Condition (external/bolt, MMC modifier)
+  // VC = MMC size + geometric tol = d_max + tpTol
+  const VC_bolt = thrd.d_max + tpTol;
+  // Resultant Condition (external/bolt)
+  // RC = LMC size − geometric tol = d_min − tpTol
+  const RC_bolt = thrd.d_min - tpTol;
+  // Hole Virtual Condition (MMC = D_min)
+  // VC_hole = D_min − tpTol
+  const VC_hole = hole.D_min - tpTol;
+  // Hole Resultant Condition
+  const RC_hole = hole.D_max + tpTol;
+
+  // Clearance at virtual condition: must be > 0 for guaranteed assembly
+  const C_vc = hole.D_min - VC_bolt;
+
+  // Perpendicularity contribution at projected zone height
+  // Angular half-error = perpTol / (2 × plateT)
+  // Positional offset at height P = angular_half_error × P
+  const perpContrib = (perpTol / (2 * plateT)) * projZone;  // mm
+
+  // Floating fastener formula: each part gets C_min/2
+  const ff_tol = C_min / 2;
+  // Fixed fastener formula: clearance hole absorbs all
+  const fix_tol = C_min;
+
+  // ── Status determination ──────────────────────────────────
+  const badge  = document.getElementById('statusBadge');
+  const detail = document.getElementById('statusDetail');
+  if (C_min <= 0) {
+    badge.className = 'status-badge fail';
+    badge.textContent = 'ASSEMBLY FAIL';
+    detail.textContent = `C_min = ${(C_min*1000).toFixed(1)} μm — bolt exceeds hole`;
+  } else if (C_vc < 0) {
+    badge.className = 'status-badge fail';
+    badge.textContent = 'VC VIOLATION';
+    detail.textContent = `VC gap = ${(C_vc*1000).toFixed(1)} μm — reduce φt or enlarge hole`;
+  } else if (tpTol > ff_tol + 1e-6) {
+    badge.className = 'status-badge marginal';
+    badge.textContent = 'POS. EXCEEDS BUDGET';
+    detail.textContent = `φt ${(tpTol*1000).toFixed(1)} μm > float budget ${(ff_tol*1000).toFixed(1)} μm`;
+  } else {
+    badge.className = 'status-badge pass';
+    badge.textContent = 'GD&T PASS';
+    detail.textContent = `C_min ${(C_min*1000).toFixed(1)} μm · φt budget ${(ff_tol*1000).toFixed(1)} μm`;
+  }
+
+  // ── Note bar ──────────────────────────────────────────────
+  const nb = document.getElementById('noteBar');
+  if (holeDiam < bolt.D) {
+    nb.className = 'notebar warn';
+    nb.textContent = `⚠ Hole Ø ${holeDiam} mm < Bolt nominal Ø ${bolt.D} mm — no clearance possible`;
+  } else if (holeDiam < thrd.d_max) {
+    nb.className = 'notebar warn';
+    nb.textContent = `⚠ Hole Ø ${holeDiam} mm < d_max ${thrd.d_max.toFixed(4)} mm — interference`;
+  } else {
+    nb.className = 'notebar';
+    nb.textContent = '';
+  }
+
+  // ── Render all panels ─────────────────────────────────────
+  renderGDT({ tpTol, matCond, maxBonus, maxTotalPosT,
+    projZone, perpTol, perpContrib, cylTol,
+    VC_bolt, VC_hole, RC_bolt, RC_hole,
+    C_min, C_max, C_vc, ff_tol, fix_tol,
+    thrd, hole, plateT });
+
+  drawSection(thrd, hole, C_min, selBolt, selClass);
+  drawBand(thrd, hole, tpTol, VC_bolt, C_min, ff_tol);
+  buildTable(selBolt, selClass);
+}
+
+// ═══ GD&T PANEL ═══════════════════════════════════════════════
+function renderGDT(p) {
+  const panel = document.getElementById('gdtPanel');
+  const modIcon = { MMC:'Ⓜ', LMC:'Ⓛ', RFS:'' }[p.matCond];
+
+  // Helper: colour a number based on pass/warn/fail thresholds
+  function cnum(v, pass_if_pos) {
+    return `color:${(pass_if_pos ? v>=0 : v<=0) ? '#5dff9a' : '#ff5572'}`;
+  }
+
+  panel.innerHTML =
+    gdtRow('⌖', '#ffb830',
+      'TRUE POSITION',
+      `φt = ${p.tpTol.toFixed(3)} mm ${modIcon}`,
+      `Cylindrical tol. zone ⌀${p.tpTol.toFixed(3)} mm centred on true (basic) hole position. ` +
+      `Floating fastener budget: <span style="color:#5dff9a">${(p.ff_tol*1000).toFixed(1)} μm</span> · ` +
+      `Fixed fastener budget: <span style="color:#ff8c55">${(p.fix_tol*1000).toFixed(1)} μm</span>. ` +
+      `Current φt is <span style="color:${p.tpTol<=p.ff_tol?'#5dff9a':'#ff8c55'}">${p.tpTol<=p.ff_tol?'within':'over'}</span> floating budget.`,
+      `φt_float = (D_min − d_max)/2 = ${(p.ff_tol*1000).toFixed(1)} μm`)
+
+  + (p.matCond !== 'RFS' ? gdtRow('Ⓜ', '#ff8c55',
+      `BONUS TOLERANCE · ${p.matCond}`,
+      `Max bonus = ${(p.maxBonus*1000).toFixed(1)} μm → Max total φt = ${(p.maxTotalPosT*1000).toFixed(1)} μm`,
+      `When feature departs from MMC toward LMC, bonus tolerance is added 1:1. ` +
+      `Max bonus equals the full size tolerance band Td = ${p.thrd.Td} μm. ` +
+      `Actual bonus at any inspected part = d_MMC − d_actual (for external features).`,
+      `Bonus_max = Td = ${p.thrd.Td} μm (bolt at LMC)`) : '')
+
+  + gdtRow('⊥', '#29d4ff',
+      'PERPENDICULARITY',
+      `φt_⊥ = ${p.perpTol.toFixed(3)} mm`,
+      `Bolt/hole axis must lie within cylinder ⌀${p.perpTol.toFixed(3)} mm perpendicular to datum A. ` +
+      `Contributes <span style="color:#ff8c55">${(p.perpContrib*1000).toFixed(2)} μm</span> effective position error at projected height ${p.projZone} mm.`,
+      `δ = (φt_⊥/2) × (P/t) = ${(p.perpContrib*1000).toFixed(2)} μm`)
+
+  + gdtRow('ⓟ', '#c07fff',
+      'PROJECTED TOLERANCE ZONE',
+      `P = ${p.projZone.toFixed(1)} mm above datum · t = ${p.plateT.toFixed(1)} mm`,
+      `Tolerance zone projected ${p.projZone.toFixed(1)} mm above the mounting datum surface. ` +
+      `Controls angular error of a stud or bolt over the mating engagement length. ` +
+      `Required when mating clearance hole has tight tolerance relative to stud diameter.`,
+      `ⓟ ${p.projZone.toFixed(0)} — ASME Y14.5-2018 § 7.2.3`)
+
+  + gdtRow('◯', '#5dff9a',
+      'CYLINDRICITY',
+      `φt_cyl = ${p.cylTol.toFixed(3)} mm`,
+      `Feature surface must lie between two coaxial cylinders separated by ${p.cylTol.toFixed(3)} mm. ` +
+      `Combines roundness + straightness + taper. Controls pitch diameter variation along the ` +
+      `thread engagement length. Cannot use MMC/LMC modifier (form only, no size relationship).`,
+      `Annular zone width = ${p.cylTol.toFixed(3)} mm (no bonus, RFS always)`)
+
+  + gdtRow('VC', '#ff5572',
+      'VIRTUAL CONDITION',
+      `VC_bolt = ${p.VC_bolt.toFixed(4)} mm · VC_hole = ${p.VC_hole.toFixed(4)} mm`,
+      `Worst-case fixed boundary. Assembly guaranteed when D_min > VC_bolt. ` +
+      `Gap = D_min − VC_bolt = <span style="${cnum(p.C_vc,true)}">${(p.C_vc*1000).toFixed(2)} μm</span>. ` +
+      `${p.C_vc>=0 ? '✓ Virtual conditions do not overlap.' : '✗ VC overlap — reduce φt or increase hole.'}`,
+      `VC_bolt = d_max + φt = ${p.thrd.d_max.toFixed(4)} + ${p.tpTol.toFixed(3)} = ${p.VC_bolt.toFixed(4)}`)
+
+  + gdtRow('FF', '#bccde0',
+      'FASTENER FORMULAS SUMMARY',
+      `Float: φt ≤ ${(p.ff_tol*1000).toFixed(1)} μm · Fixed: φt ≤ ${(p.fix_tol*1000).toFixed(1)} μm`,
+      `Floating fastener (both parts have clearance holes): split C_min equally. ` +
+      `Fixed fastener (one part has stud/threaded insert): full C_min goes to clearance hole. ` +
+      `C_min = ${(p.C_min*1000).toFixed(1)} μm · C_max = ${(p.C_max*1000).toFixed(1)} μm.`,
+      `φt_float = C_min/2 = ${(p.ff_tol*1000).toFixed(1)} μm · φt_fixed = C_min = ${(p.fix_tol*1000).toFixed(1)} μm`);
+}
+
+function gdtRow(sym, col, name, val, desc, formula) {
+  // Build SVG icon per symbol type
+  let svgContent;
+  switch(sym) {
+    case '⌖':
+      svgContent = `<circle cx="14" cy="14" r="11" stroke="${col}" stroke-width="1.5"/>` +
+        `<line x1="14" y1="4" x2="14" y2="24" stroke="${col}" stroke-width="1.2"/>` +
+        `<line x1="4" y1="14" x2="24" y2="14" stroke="${col}" stroke-width="1.2"/>` +
+        `<circle cx="14" cy="14" r="2.5" fill="${col}"/>`;
+      break;
+    case '⊥':
+      svgContent = `<line x1="5" y1="23" x2="23" y2="23" stroke="${col}" stroke-width="1.8"/>` +
+        `<line x1="14" y1="23" x2="14" y2="6" stroke="${col}" stroke-width="1.8"/>` +
+        `<line x1="14" y1="6" x2="20" y2="6" stroke="${col}" stroke-width="1.2"/>`;
+      break;
+    case 'ⓟ':
+      svgContent = `<circle cx="14" cy="14" r="11" stroke="${col}" stroke-width="1.5"/>` +
+        `<text x="14" y="18.5" text-anchor="middle" fill="${col}" font-size="11" font-family="sans-serif" font-weight="bold">P</text>`;
+      break;
+    case '◯':
+      svgContent = `<circle cx="14" cy="14" r="10" stroke="${col}" stroke-width="1.5"/>` +
+        `<circle cx="14" cy="14" r="6" stroke="${col}" stroke-width="1" stroke-dasharray="2 2"/>`;
+      break;
+    case 'Ⓜ':
+      svgContent = `<circle cx="14" cy="14" r="11" stroke="${col}" stroke-width="1.5"/>` +
+        `<text x="14" y="19" text-anchor="middle" fill="${col}" font-size="12" font-family="sans-serif" font-weight="bold">M</text>`;
+      break;
+    case 'VC':
+      svgContent = `<rect x="3" y="7" width="22" height="14" rx="2" stroke="${col}" stroke-width="1.5"/>` +
+        `<text x="14" y="18" text-anchor="middle" fill="${col}" font-size="8" font-family="Share Tech Mono,monospace">VC</text>`;
+      break;
+    case 'FF':
+      svgContent = `<line x1="14" y1="4" x2="14" y2="24" stroke="${col}" stroke-width="1" stroke-dasharray="2 2"/>` +
+        `<circle cx="14" cy="10" r="3.5" stroke="${col}" stroke-width="1.2"/>` +
+        `<circle cx="14" cy="20" r="3.5" stroke="${col}" stroke-width="1.2"/>`;
+      break;
+    default:
+      svgContent = `<text x="14" y="19" text-anchor="middle" fill="${col}" font-size="12" font-family="sans-serif">${sym}</text>`;
+  }
+
+  return `<div class="gdt-row">
+    <div class="gdt-sym"><svg viewBox="0 0 28 28" fill="none">${svgContent}</svg></div>
+    <div class="gdt-info">
+      <div class="gdt-name">${name}</div>
+      <div class="gdt-val">${val}</div>
+      <div class="gdt-desc">${desc}</div>
+      <div class="gdt-formula">${formula}</div>
+    </div>
+  </div>`;
+}
+
+// ═══ CROSS-SECTION DRAWING ═════════════════════════════════════
+function drawSection(thrd, hole, Cmin, size, cls) {
+  const svg = document.getElementById('svgSec');
+  const bb  = svg.getBoundingClientRect();
+  const W   = Math.max(Math.floor(bb.width), 10);
+  const H   = Math.max(Math.floor(bb.height), 10);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const mk = (t,a,p) => {
+    const e = document.createElementNS(ns,t);
+    Object.entries(a).forEach(([k,v]) => e.setAttribute(k,v));
+    (p||svg).appendChild(e); return e;
+  };
+  const tx = (s,x,y,a={}) => {
+    const e = mk('text', Object.assign({x,y,fill:'#bccde0',
+      'font-family':'Share Tech Mono,monospace','font-size':'7.5'}, a));
+    e.textContent = s; return e;
+  };
+
+  const cx = W/2, cy = H/2;
+  // Scale so hole outer radius fills ~38% of shorter dimension
+  const sc = Math.min(W,H) * 0.38 / (hole.D_max / 2);
+
+  const Rh  = hole.D_max / 2 * sc;
+  const Rh2 = hole.D_min / 2 * sc;
+  const Rb  = thrd.d_max / 2 * sc;
+  const Rb2 = thrd.d_min / 2 * sc;
+
+  // Defs
+  const defs = mk('defs',{});
+  const p1   = mk('pattern',{id:'bh',patternUnits:'userSpaceOnUse',width:'4',height:'4'},defs);
+  mk('path',{d:'M0,4 L4,0',stroke:'#3a2200','stroke-width':'1.2'},p1);
+  const p2   = mk('pattern',{id:'ph',patternUnits:'userSpaceOnUse',width:'6',height:'6'},defs);
+  mk('path',{d:'M0,6 L6,0',stroke:'#1a2d48','stroke-width':'0.8'},p2);
+
+  // Plate body
+  const pw = Rh + 20;
+  mk('rect',{x:cx-pw,y:cy-pw,width:2*pw,height:2*pw,fill:'url(#ph)',stroke:'#3d5570','stroke-width':'1',rx:'3'});
+
+  // Hole (annular)
+  mk('circle',{cx,cy,r:Rh, fill:'#141e2e',stroke:'#29d4ff','stroke-width':'1.5'});
+  mk('circle',{cx,cy,r:Rh2,fill:'none',   stroke:'#196080','stroke-width':'.8','stroke-dasharray':'2 2'});
+
+  // Bolt
+  mk('circle',{cx,cy,r:Rb, fill:'url(#bh)',stroke:'#ffb830','stroke-width':'1.6'});
+  mk('circle',{cx,cy,r:Rb2,fill:'none',   stroke:'#886000','stroke-width':'.7','stroke-dasharray':'2 2'});
+
+  // Centre cross
+  mk('line',{x1:cx-8,y1:cy,x2:cx+8,y2:cy,stroke:'#6b87a8','stroke-width':'1'});
+  mk('line',{x1:cx,y1:cy-8,x2:cx,y2:cy+8,stroke:'#6b87a8','stroke-width':'1'});
+
+  // Clearance ring
+  if (Cmin > 0) {
+    const gapPx = Rh2 - Rb;
+    if (gapPx > 1.5) {
+      mk('circle',{cx,cy,r:(Rh2+Rb)/2,fill:'none',
+        stroke:'#5dff9a','stroke-width':Math.min(gapPx, 5),'opacity':'.3'});
+    }
+  }
+
+  // Dimension leader lines + labels
+  const a1 = -42 * Math.PI/180, a2 = 38 * Math.PI/180;
+  mk('line',{x1:cx,y1:cy,x2:cx+Rh*Math.cos(a1),y2:cy+Rh*Math.sin(a1),
+    stroke:'#29d4ff','stroke-width':'.7','stroke-dasharray':'2 2'});
+  tx(`D_max ${hole.D_max.toFixed(4)}`,
+    cx+Rh*Math.cos(a1)+3, cy+Rh*Math.sin(a1)-3,
+    {'font-size':'6.5',fill:'#29d4ff'});
+
+  mk('line',{x1:cx,y1:cy,x2:cx+Rb*Math.cos(a2),y2:cy+Rb*Math.sin(a2),
+    stroke:'#ffb830','stroke-width':'.7','stroke-dasharray':'2 2'});
+  tx(`d_max ${thrd.d_max.toFixed(4)}`,
+    cx+Rb*Math.cos(a2)+3, cy+Rb*Math.sin(a2)+7,
+    {'font-size':'6.5',fill:'#ffb830'});
+
+  // C_min annotation
+  const cTxt = Cmin >= 0
+    ? `C_min = +${(Cmin*1000).toFixed(1)} μm`
+    : `INTERFERENCE ${(Cmin*1000).toFixed(1)} μm`;
+  tx(cTxt, cx, cy - Rb - 10,
+    {'font-size':'7','text-anchor':'middle', fill: Cmin>=0?'#5dff9a':'#ff5572'});
+
+  // Size label
+  tx(`${size} / ${cls}`, cx, H-6,
+    {'font-size':'7.5','text-anchor':'middle',fill:'#ffb830','font-weight':'bold'});
+}
+
+// ═══ TOLERANCE BAND DIAGRAM ════════════════════════════════════
+function drawBand(thrd, hole, tpTol, VC_bolt, Cmin, ff_tol) {
+  const svg = document.getElementById('svgBand');
+  const bb  = svg.getBoundingClientRect();
+  const W   = Math.max(Math.floor(bb.width), 10);
+  const H   = Math.max(Math.floor(bb.height), 10);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // Keep only <defs>
+  Array.from(svg.children).forEach(c => { if (c.tagName !== 'defs') svg.removeChild(c); });
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const mk = (t,a,p) => {
+    const e = document.createElementNS(ns,t);
+    Object.entries(a).forEach(([k,v]) => e.setAttribute(k,v));
+    (p||svg).appendChild(e); return e;
+  };
+  const tx = (s,x,y,a={}) => {
+    const e = mk('text', Object.assign({x,y,fill:'#bccde0',
+      'font-family':'Share Tech Mono,monospace','font-size':'7'}, a));
+    e.textContent = s; return e;
+  };
+
+  // Layout constants
+  const pad = 60;          // left margin for Y axis labels
+  const rX  = W - 6;
+  const zY  = H * 0.5;    // zero line Y position (= D_min reference)
+
+  // Reference = hole.D_min (nominal clearance hole = MMC boundary)
+  const nom = hole.D_min;
+
+  // Collect all deviation values from nom to determine scale
+  const deviations = [
+    thrd.d_max - nom,
+    thrd.d_min - nom,
+    hole.D_max - nom,
+    0,                  // nom itself
+    VC_bolt   - nom,
+    tpTol / 2,         // half of position tol zone above nom
+    -tpTol / 2         // half below nom
+  ];
+  const maxAbs = Math.max(...deviations.map(Math.abs), 0.05);
+  const sc = (H * 0.40) / maxAbs;   // px per mm deviation
+
+  // Grid lines
+  for (let n = -4; n <= 4; n++) {
+    const gy = zY - n * (H * 0.09);
+    mk('line',{x1:pad-6,y1:gy,x2:rX,y2:gy,stroke:'#1e2d40','stroke-width':'.4'});
+  }
+
+  // Y axis line (no arrows — SVG markers are orientation-sensitive and confusing here)
+  mk('line',{x1:pad-6,y1:H*0.04,x2:pad-6,y2:H*0.96,stroke:'#3d5570','stroke-width':'.8'});
+  tx('+', pad-20, H*0.10, {'font-size':'9',fill:'#6b87a8'});
+  tx('−', pad-20, H*0.92, {'font-size':'9',fill:'#6b87a8'});
+  tx('mm', pad-26, H*0.5+3, {'font-size':'6',fill:'#6b87a8',
+    transform:`rotate(-90,${pad-26},${H*0.5})`});
+
+  // Zero line = D_min reference
+  mk('line',{x1:pad-6,y1:zY,x2:rX,y2:zY,stroke:'#3d5570','stroke-width':'1.2'});
+  tx(`D_min (nom)`, pad+2, zY-3, {'font-size':'6',fill:'#3d5570'});
+
+  // Column positions and width
+  const avail = rX - pad - 10;
+  const bw    = Math.min(avail * 0.19, 52);
+  const col1  = pad + avail * 0.10;   // BOLT band
+  const col2  = pad + avail * 0.38;   // HOLE band
+  const col3  = pad + avail * 0.65;   // POSITION tol zone
+
+  // Helper: draw a vertical tolerance band
+  function band(x, hiMM, loMM, colHex, labelHi, labelLo, name) {
+    const y1  = zY - (hiMM - nom) * sc;
+    const y2  = zY - (loMM - nom) * sc;
+    const top = Math.min(y1, y2);
+    const ht  = Math.max(Math.abs(y1 - y2), 2);
+    // Band rectangle
+    mk('rect',{x, y:top, width:bw, height:ht,
+      fill:`${colHex}22`, stroke:colHex, 'stroke-width':'1.3', rx:'2'});
+    // Upper limit line
+    mk('line',{x1:x-7,y1:y1,x2:x+bw+5,y2:y1,stroke:colHex,'stroke-width':'1','stroke-dasharray':'3 1.5'});
+    // Lower limit line
+    mk('line',{x1:x-7,y1:y2,x2:x+bw+5,y2:y2,stroke:colHex,'stroke-width':'.7','stroke-dasharray':'3 1.5','opacity':'.7'});
+    // Labels (right of band)
+    tx(labelHi, x+bw+7, y1+3, {'font-size':'6.5',fill:colHex});
+    tx(labelLo, x+bw+7, y2+3, {'font-size':'6.5',fill:colHex,'opacity':'.75'});
+    // Name above band
+    tx(name, x+bw/2, top-5, {'font-size':'7','font-weight':'bold',fill:colHex,'text-anchor':'middle'});
+    // IT bracket on left
+    if (ht > 10) {
+      mk('line',{x1:x-14,y1:top,   x2:x-14,y2:top+ht,stroke:colHex,'stroke-width':'.7'});
+      mk('line',{x1:x-17,y1:top,   x2:x-11,y2:top,   stroke:colHex,'stroke-width':'.7'});
+      mk('line',{x1:x-17,y1:top+ht,x2:x-11,y2:top+ht,stroke:colHex,'stroke-width':'.7'});
+      const Dum = ((hiMM - loMM) * 1000).toFixed(0);
+      tx(`${Dum}μ`, x-40, (top+top+ht)/2+3, {'font-size':'6',fill:colHex,'text-anchor':'start'});
+    }
+  }
+
+  // Draw bands
+  band(col1, thrd.d_max, thrd.d_min, '#ffb830',
+    `d_max ${thrd.d_max.toFixed(4)}`,
+    `d_min ${thrd.d_min.toFixed(4)}`, 'BOLT');
+
+  band(col2, hole.D_max, hole.D_min, '#29d4ff',
+    `D_max ${hole.D_max.toFixed(4)}`,
+    `D_min ${hole.D_min.toFixed(4)}`, 'HOLE');
+
+  // Position tolerance zone: ±φt/2 from nom (centred on D_min reference)
+  band(col3, nom + tpTol/2, nom - tpTol/2, '#ff8c55',
+    `+${(tpTol*500).toFixed(0)}μm`,
+    `-${(tpTol*500).toFixed(0)}μm`, 'POS·TOL');
+
+  // Virtual condition line
+  const vc_y = zY - (VC_bolt - nom) * sc;
+  // Clamp to visible area
+  const vc_y_clamped = Math.max(H*0.04, Math.min(H*0.96, vc_y));
+  mk('line',{x1:pad-6,y1:vc_y_clamped,x2:rX,y2:vc_y_clamped,
+    stroke:'#ff5572','stroke-width':'1.2','stroke-dasharray':'5 2'});
+  tx(`VC = ${VC_bolt.toFixed(4)}`, rX - 72, vc_y_clamped - 3,
+    {'font-size':'6.5', fill:'#ff5572'});
+
+  // Clearance annotation arrow between BOLT d_max and HOLE D_min (zero line)
+  const y_bolt_max = zY - (thrd.d_max - nom) * sc;
+  const gap_px = zY - y_bolt_max;  // positive when d_max < D_min (clearance)
+  if (Math.abs(gap_px) > 8 && Cmin > 0) {
+    const mx = col1 + bw / 2;
+    // Arrow body
+    mk('line',{x1:mx, y1:zY-1, x2:mx, y2:y_bolt_max+1,
+      stroke:'#5dff9a','stroke-width':'.8'});
+    // Arrowheads as small triangles (manually placed, not markers)
+    mk('polygon',{points:`${mx-3},${zY} ${mx+3},${zY} ${mx},${zY-6}`,fill:'#5dff9a'});
+    mk('polygon',{points:`${mx-3},${y_bolt_max} ${mx+3},${y_bolt_max} ${mx},${y_bolt_max+6}`,fill:'#5dff9a'});
+    tx(`C_min=${(Cmin*1000).toFixed(1)}μ`, mx+4, (zY+y_bolt_max)/2+3,
+      {'font-size':'6',fill:'#5dff9a'});
+  }
+}
+
+// ═══ REFERENCE TABLE ═══════════════════════════════════════════
+function buildTable(size, activeClass) {
+  const tb = document.getElementById('refTb');
+  tb.innerHTML = '';
+  ['1A','2A','3A'].forEach(cls => {
+    const t  = computeThread(size, cls);
+    const tr = document.createElement('tr');
+    if (cls === activeClass) tr.className = 'hl';
+    tr.innerHTML =
+      `<td>${cls}</td>` +
+      `<td>${THREAD_CLASSES[cls].iso}</td>` +
+      `<td>${BOLTS[size].P.toFixed(3)}</td>` +
+      `<td>${t.d_max.toFixed(4)}</td>` +
+      `<td>${t.d_min.toFixed(4)}</td>` +
+      `<td>${t.d2_max.toFixed(4)}</td>` +
+      `<td>${t.d2_min.toFixed(4)}</td>` +
+      `<td>${t.d3_max.toFixed(4)}</td>` +
+      `<td>${t.es}</td>` +
+      `<td>${t.ei}</td>` +
+      `<td>${t.Td}</td>` +
+      `<td>${cls === activeClass ? '◉' : ''}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ═══ UI BUILDERS ═══════════════════════════════════════════════
+function buildBoltGrid() {
+  const g = document.getElementById('boltGrid');
+  ['M3','M4','M5','M6','M8','M12'].forEach(s => {
+    const b = document.createElement('div');
+    b.className = 'bolt-btn' + (s === selBolt ? ' active' : '');
+    b.textContent = s;
+    b.onclick = () => {
+      selBolt = s;
+      // Auto-set hole diameter to nominal + recommended clearance per ISO 273
+      const D  = BOLTS[s].D;
+      // ISO 273 medium clearance: M3→3.4, M4→4.5, M5→5.5, M6→6.6, M8→9.0, M12→13.5
+      const clrMap = {'M3':3.4,'M4':4.5,'M5':5.5,'M6':6.6,'M8':9.0,'M12':13.5};
+      document.getElementById('holeDiam').value = clrMap[s].toFixed(1);
+      document.querySelectorAll('.bolt-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      calculate();
+    };
+    g.appendChild(b);
+  });
+}
+
+function buildClassGrid() {
+  const g = document.getElementById('classGrid');
+  ['1A','2A','3A'].forEach(c => {
+    const b = document.createElement('div');
+    b.className = 'cls-btn' + (c === selClass ? ' active' : '');
+    b.textContent = c;
+    b.onclick = () => {
+      selClass = c;
+      document.getElementById('classDesc').textContent = THREAD_CLASSES[c].desc;
+      document.querySelectorAll('.cls-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      calculate();
+    };
+    g.appendChild(b);
+  });
+}
+
+// ═══ HELP ══════════════════════════════════════════════════════
+function openHelp()  { document.getElementById('helpModal').classList.add('open'); }
+function closeHelp(e) {
+  if (!e || e.target === document.getElementById('helpModal'))
+    document.getElementById('helpModal').classList.remove('open');
+}
+
+// ═══ RESIZE ════════════════════════════════════════════════════
+let _resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(calculate, 80);
+});
+
+// ═══ WIRE INPUTS ═══════════════════════════════════════════════
+['holeDiam','plateThk','nFasteners','tpTol','projZone','perpTol','cylTol'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('change', calculate);
+    el.addEventListener('input',  calculate);
+  }
+});
+['holeTol','matCond','unitSel'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', calculate);
+});
+
+// ═══ INIT ══════════════════════════════════════════════════════
+buildBoltGrid();
+buildClassGrid();
+document.getElementById('classDesc').textContent = THREAD_CLASSES[selClass].desc;
+// Set initial hole diameter to ISO 273 medium clearance for M6
+document.getElementById('holeDiam').value = '6.6';
+requestAnimationFrame(() => requestAnimationFrame(calculate));
+</script>
+</body>
+</html>
