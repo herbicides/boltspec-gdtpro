@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoltSpec GD&T Pro — Complete User Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c8972a;
+  --gold-light: #e8b84b;
+  --gold-pale: #fdf4e0;
+  --dark: #0f1217;
+  --dark-2: #181e28;
+  --dark-3: #1e2738;
+  --mid: #2a3548;
+  --border: #2e3f56;
+  --text: #c8d6e8;
+  --text-dim: #6b85a3;
+  --text-hi: #edf4ff;
+  --acc-blue: #29d4ff;
+  --acc-green: #5dff9a;
+  --acc-red: #ff4d6a;
+  --acc-purple: #b57bff;
+  --acc-orange: #ff8c55;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ── PRINT ── */
+@media print {
+  .sidebar { display: none !important; }
+  .main { margin-left: 0 !important; }
+  .step-card { break-inside: avoid; }
+  body { background: white; color: #111; font-size: 12px; }
+  h1,h2,h3,h4 { color: #111 !important; }
+  .step-num { background: #c8972a !important; -webkit-print-color-adjust: exact; }
+}
+
+/* ── COVER ── */
+.cover {
+  min-height: 100vh;
+  background: linear-gradient(145deg, #0a0e15 0%, #111827 40%, #0d1520 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 80px 10vw;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(200,151,42,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  bottom: -10%;
+  left: 30%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(41,212,255,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cover-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .7rem;
+  letter-spacing: .25em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cover-eyebrow::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--gold);
+}
+.cover h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 1.05;
+  color: var(--text-hi);
+  margin-bottom: 8px;
+}
+.cover h1 span { color: var(--gold-light); font-style: italic; }
+.cover-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  color: var(--acc-blue);
+  letter-spacing: .08em;
+  margin-bottom: 36px;
+}
+.cover-desc {
+  max-width: 560px;
+  font-size: 1.05rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+  margin-bottom: 48px;
+}
+.cover-badges {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 52px;
+}
+.cover-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  letter-spacing: .12em;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-dim);
+}
+.cover-badge.hi { border-color: var(--gold); color: var(--gold); }
+.cover-toc-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .18em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.cover-toc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 40px;
+  max-width: 640px;
+}
+.cover-toc a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .72rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color .15s;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cover-toc a:hover { color: var(--gold-light); border-color: var(--gold); }
+.cover-toc a .toc-n {
+  font-size: .58rem;
+  color: var(--gold);
+  min-width: 18px;
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--dark-2);
+  border-right: 1px solid var(--border);
+  padding: 32px 0;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.sidebar-logo {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .18em;
+  color: var(--gold);
+  text-transform: uppercase;
+  padding: 0 24px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.sidebar-section {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .52rem;
+  letter-spacing: .2em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  padding: 14px 24px 6px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .82rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: all .14s;
+  border-left: 2px solid transparent;
+}
+.sidebar a:hover { color: var(--text-hi); background: rgba(255,255,255,.03); }
+.sidebar a.active { color: var(--gold-light); border-left-color: var(--gold); background: rgba(200,151,42,.06); }
+.sidebar a .sn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .6rem;
+  color: var(--gold);
+  min-width: 22px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  padding: 64px 72px;
+  max-width: 900px;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .main { padding: 32px 24px; }
+}
+
+/* ── CHAPTER HEADER ── */
+.chapter {
+  margin-bottom: 64px;
+  scroll-margin-top: 32px;
+}
+.chapter-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .2em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chapter-num::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+  max-width: 120px;
+}
+.chapter h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.4rem;
+  line-height: 1.15;
+  color: var(--text-hi);
+  margin-bottom: 16px;
+}
+.chapter-intro {
+  font-size: 1.05rem;
+  color: var(--text-dim);
+  line-height: 1.85;
+  max-width: 680px;
+  border-left: 3px solid var(--border);
+  padding-left: 20px;
+  margin-bottom: 40px;
+}
+
+/* ── STEP CARD ── */
+.step-card {
+  background: var(--dark-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.step-card:hover { border-color: rgba(200,151,42,.4); }
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px 24px;
+  background: var(--dark-3);
+  border-bottom: 1px solid var(--border);
+}
+.step-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--dark);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-num.blue { background: var(--acc-blue); }
+.step-num.green { background: var(--acc-green); }
+.step-num.purple { background: var(--acc-purple); }
+.step-num.orange { background: var(--acc-orange); }
+.step-num.red { background: var(--acc-red); }
+.step-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--text-hi);
+  line-height: 1.3;
+}
+.step-subtitle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  color: var(--gold);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.step-body {
+  padding: 22px 24px;
+}
+.step-body p {
+  color: var(--text);
+  line-height: 1.78;
+  margin-bottom: 12px;
+}
+.step-body p:last-child { margin-bottom: 0; }
+.step-body strong { color: var(--text-hi); font-weight: 600; }
+.step-body em { color: var(--gold-light); font-style: normal; }
+
+/* ── UI REFERENCE BOX ── */
+.ui-ref {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 4px 4px 0;
+  padding: 14px 18px;
+  margin: 14px 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .78rem;
+  color: var(--acc-blue);
+  line-height: 1.6;
+}
+.ui-ref .ui-label {
+  font-size: .58rem;
+  letter-spacing: .15em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+.ui-ref .loc { color: var(--text-hi); }
+
+/* ── FORMULA BOX ── */
+.formula {
+  background: #0d1520;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .82rem;
+  color: var(--acc-green);
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.formula .f-label {
+  font-size: .56rem;
+  letter-spacing: .18em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+.formula .f-comment { color: var(--text-dim); }
+
+/* ── INFO TABLE ── */
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: .88rem;
+}
+.info-table th {
+  background: var(--dark-3);
+  color: var(--gold);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.info-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(46,63,86,.5);
+  color: var(--text);
+  vertical-align: top;
+}
+.info-table tr:hover td { background: rgba(255,255,255,.02); }
+.info-table td:first-child {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .8rem;
+  color: var(--acc-blue);
+  white-space: nowrap;
+}
+.info-table td strong { color: var(--text-hi); }
+
+/* ── CALLOUT BOXES ── */
+.callout {
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin: 16px 0;
+  display: flex;
+  gap: 12px;
+  font-size: .9rem;
+  line-height: 1.65;
+}
+.callout-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.callout.tip { background: rgba(93,255,154,.07); border: 1px solid rgba(93,255,154,.3); color: #7fffc0; }
+.callout.warn { background: rgba(255,140,85,.07); border: 1px solid rgba(255,140,85,.3); color: #ffb084; }
+.callout.note { background: rgba(41,212,255,.07); border: 1px solid rgba(41,212,255,.3); color: #7ae7ff; }
+.callout.important { background: rgba(181,123,255,.07); border: 1px solid rgba(181,123,255,.3); color: #ccaaff; }
+
+/* ── CHIP DEMO ── */
+.chip-demo {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.chip-demo .ch {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .72rem;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-dim);
+}
+.chip-demo .ch.active { background: rgba(200,151,42,.18); border-color: var(--gold); color: var(--gold-light); font-weight: 600; }
+.chip-demo .ch.blue { background: rgba(41,212,255,.12); border-color: var(--acc-blue); color: var(--acc-blue); }
+.chip-demo .ch.green { background: rgba(93,255,154,.1); border-color: var(--acc-green); color: var(--acc-green); }
+
+/* ── FCF DISPLAY ── */
+.fcf {
+  display: inline-flex;
+  border: 1.5px solid var(--gold);
+  border-radius: 2px;
+  overflow: hidden;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .82rem;
+  margin: 6px 4px;
+}
+.fcf span {
+  padding: 4px 10px;
+  border-right: 1.5px solid var(--gold);
+  color: var(--text-hi);
+  background: rgba(200,151,42,.05);
+}
+.fcf span:first-child { color: var(--gold); font-weight: 700; }
+.fcf span:last-child { border-right: none; }
+.fcf span.dat { color: var(--acc-blue); }
+
+/* ── RESULT CARD DEMO ── */
+.result-demo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.result-cell {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 12px;
+}
+.result-cell .rl { font-family: 'IBM Plex Mono', monospace; font-size: .52rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+.result-cell .rv { font-family: 'IBM Plex Mono', monospace; font-size: 1rem; color: var(--gold-light); font-weight: 700; }
+.result-cell .ru { font-family: 'IBM Plex Mono', monospace; font-size: .5rem; color: var(--text-dim); }
+.result-cell.pass .rv { color: var(--acc-green); }
+.result-cell.fail .rv { color: var(--acc-red); }
+.result-cell.blue .rv { color: var(--acc-blue); }
+
+/* ── STATUS BADGE ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  margin: 4px 2px;
+}
+.status-badge.pass { background: rgba(93,255,154,.14); color: #5dff9a; border: 1px solid #5dff9a; }
+.status-badge.fail { background: rgba(255,77,106,.14); color: #ff4d6a; border: 1px solid #ff4d6a; }
+.status-badge.marginal { background: rgba(255,140,85,.14); color: #ff8c55; border: 1px solid #ff8c55; }
+.status-badge.vc { background: rgba(255,77,106,.14); color: #ff4d6a; border: 1px solid #ff4d6a; }
+
+/* ── SECTION DIVIDER ── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+  margin: 48px 0;
+}
+
+/* ── INLINE CODE ── */
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .82em;
+  background: rgba(41,212,255,.08);
+  border: 1px solid rgba(41,212,255,.2);
+  color: var(--acc-blue);
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+/* ── QUICK REF GRID ── */
+.qr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+.qr-card {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+.qr-card .qr-t {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .12em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.qr-card p {
+  font-size: .85rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.qr-card .qr-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .9rem;
+  color: var(--acc-green);
+  margin-top: 6px;
+}
+
+/* ── PROGRESS FLOW ── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.flow-step {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .7rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.flow-step.active { border-color: var(--gold); color: var(--gold-light); background: rgba(200,151,42,.08); }
+.flow-arrow {
+  font-size: .7rem;
+  color: var(--border);
+  padding: 0 6px;
+}
+
+/* ── VALIDATION DEMO ── */
+.val-demo {
+  background: rgba(255,77,106,.06);
+  border: 1px solid rgba(255,77,106,.35);
+  border-radius: 3px;
+  padding: 10px 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .75rem;
+  color: #ff8aaa;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.val-demo.warn { background: rgba(41,212,255,.06); border-color: rgba(41,212,255,.35); color: #7ae7ff; }
+
+/* ── NUMBER LIST ── */
+.num-list {
+  counter-reset: nl;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+}
+.num-list li {
+  counter-increment: nl;
+  display: flex;
+  gap: 14px;
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+.num-list li::before {
+  content: counter(nl);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .7rem;
+  min-width: 24px;
+  height: 24px;
+  background: var(--gold);
+  color: var(--dark);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.num-list li span { color: var(--text); line-height: 1.65; }
+
+/* ── BACK TO TOP ── */
+.back-top {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 42px;
+  height: 42px;
+  background: var(--gold);
+  color: var(--dark);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(200,151,42,.4);
+  transition: all .2s;
+  text-decoration: none;
+  z-index: 100;
+}
+.back-top:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(200,151,42,.5); }
+
+/* ── TAB DEMO ── */
+.tab-demo {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin: 14px 0 0;
+  gap: 0;
+  overflow-x: auto;
+}
+.tab-demo .td {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .6rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  color: var(--text-dim);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.tab-demo .td.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══════════════════════════════════════════════════════════ -->
+<div class="cover" id="top">
+  <div class="cover-eyebrow">Technical Reference Manual</div>
+  <h1>BoltSpec<br><span>GD&T Pro</span></h1>
+  <div class="cover-sub">ADVANCED THREAD &amp; TOLERANCE CALCULATOR · v2.0</div>
+  <p class="cover-desc">
+    A complete step-by-step guide to every feature of BoltSpec GD&T Pro — covering thread standards, geometric tolerancing, statistical stack-up, thermal analysis, and surface finish derating for engineering professionals.
+  </p>
+  <div class="cover-badges">
+    <span class="cover-badge hi">ASME Y14.5-2018</span>
+    <span class="cover-badge hi">ISO 965-1</span>
+    <span class="cover-badge hi">ASME B1.1</span>
+    <span class="cover-badge">ISO 286-1</span>
+    <span class="cover-badge">VDI 2230</span>
+  </div>
+  <div class="cover-toc-title">Contents</div>
+  <div class="cover-toc">
+    <a href="#ch1"><span class="toc-n">01</span> Interface Overview</a>
+    <a href="#ch5"><span class="toc-n">05</span> GD&T Controls</a>
+    <a href="#ch2"><span class="toc-n">02</span> Thread Standard</a>
+    <a href="#ch6"><span class="toc-n">06</span> Datum Reference Frames</a>
+    <a href="#ch3"><span class="toc-n">03</span> Thread Role &amp; Size</a>
+    <a href="#ch7"><span class="toc-n">07</span> Statistical Stack-Up</a>
+    <a href="#ch4"><span class="toc-n">04</span> Hole Parameters</a>
+    <a href="#ch8"><span class="toc-n">08</span> Thermal &amp; Finish</a>
+    <a href="#ch9"><span class="toc-n">09</span> Reading Results</a>
+    <a href="#ch10"><span class="toc-n">10</span> Worked Examples</a>
+  </div>
+</div>
+
+<!-- ══ LAYOUT ════════════════════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">BoltSpec GD&T Pro</div>
+    <div class="sidebar-section">Chapters</div>
+    <a href="#ch1"><span class="sn">01</span>Interface Overview</a>
+    <a href="#ch2"><span class="sn">02</span>Thread Standard</a>
+    <a href="#ch3"><span class="sn">03</span>Thread Role &amp; Size</a>
+    <a href="#ch4"><span class="sn">04</span>Hole Parameters</a>
+    <a href="#ch5"><span class="sn">05</span>GD&T Controls</a>
+    <a href="#ch6"><span class="sn">06</span>Datum Reference Frames</a>
+    <a href="#ch7"><span class="sn">07</span>Statistical Stack-Up</a>
+    <a href="#ch8"><span class="sn">08</span>Thermal &amp; Surface Finish</a>
+    <a href="#ch9"><span class="sn">09</span>Reading Results</a>
+    <a href="#ch10"><span class="sn">10</span>Worked Examples</a>
+    <div class="sidebar-section" style="margin-top:16px">Reference</div>
+    <a href="#ref-units"><span class="sn">↗</span>Units &amp; Display</a>
+    <a href="#ref-validate"><span class="sn">↗</span>Validation System</a>
+    <a href="#ref-formulas"><span class="sn">↗</span>Key Formulas</a>
+    <a href="#ref-symbols"><span class="sn">↗</span>Symbols Glossary</a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ══ CH 1: INTERFACE OVERVIEW ══════════════════════════════════ -->
+    <section class="chapter" id="ch1">
+      <div class="chapter-num">Chapter 01</div>
+      <h2>Interface Overview</h2>
+      <p class="chapter-intro">
+        BoltSpec GD&T Pro is a single-page engineering calculator. Everything runs locally in your browser — no server, no data upload. The interface has two regions: a scrollable <strong>Configuration Sidebar</strong> on the left and a tabbed <strong>Results Panel</strong> on the right. All results update in real time as you change inputs.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Open the application file</div>
+            <div class="step-subtitle">Prerequisites</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Open <strong>boltspec_gdt_pro.html</strong> directly in any modern browser (Chrome 80+, Firefox 75+, Safari 14+, Edge 80+). No installation, no server, no internet connection required after the page loads fonts.</p>
+          <div class="callout note">
+            <span class="callout-icon">ℹ</span>
+            <span>On mobile, open the file via a file manager app or share it to your browser. The layout adapts for small screens but is optimised for desktop use with a minimum viewport width of 900 px.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Identify the four interface zones</div>
+            <div class="step-subtitle">Layout Map</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Once loaded, the screen is divided into these zones:</p>
+          <table class="info-table">
+            <thead><tr><th>Zone</th><th>Location</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td>Header Bar</td><td>Top strip</td><td>Standard badges (ASME Y14.5, ISO 965-1, ASME B1.1) and HELP button opening the full technical reference modal</td></tr>
+              <tr><td>Configuration Sidebar</td><td>Left column (320 px)</td><td>All input controls — scroll down to reach all sections</td></tr>
+              <tr><td>Tab Bar</td><td>Top of right panel</td><td>Six tabs switching between result views</td></tr>
+              <tr><td>Results Panel</td><td>Right panel</td><td>Live calculation output, SVG diagrams, tables</td></tr>
+            </tbody>
+          </table>
+          <div class="tab-demo">
+            <div class="td active">Position &amp; VC</div>
+            <div class="td">Profile &amp; Runout</div>
+            <div class="td">Datum Frame</div>
+            <div class="td">Stack-Up</div>
+            <div class="td">Thermal &amp; Finish</div>
+            <div class="td">Thread Tables</div>
+          </div>
+          <p style="margin-top:10px">Click any tab above to switch result views. All six tabs show results from the <em>same calculation</em> — switching tabs never clears or resets your inputs.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Understand the Calculate button</div>
+            <div class="step-subtitle">Triggering Calculations</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The amber <strong>CALCULATE</strong> button at the bottom of the sidebar triggers a full recalculation. However, most inputs also trigger recalculation automatically:</p>
+          <ul class="num-list">
+            <li><span><strong>Chip selectors</strong> (Thread Standard, Size, Class) — recalculate immediately on click.</span></li>
+            <li><span><strong>Number inputs</strong> — recalculate on every keystroke (<code>input</code> event) so results track as you type.</span></li>
+            <li><span><strong>Select dropdowns</strong> — recalculate immediately on change.</span></li>
+            <li><span><strong>Blur (leaving a field)</strong> — clamps the value to its permitted range and recalculates.</span></li>
+          </ul>
+          <div class="callout tip">
+            <span class="callout-icon">✓</span>
+            <span>You rarely need to click CALCULATE manually. Use it as a final confirmation or to force a refresh after switching tabs.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">Open the Help modal</div>
+            <div class="step-subtitle">Built-in Reference</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Click <strong>? HELP</strong> in the top-right corner. This opens a scrollable technical reference covering all 14 topics — from thread geometry formulae to datum reference frame theory. Click anywhere outside the modal, or the ✕ button, to close it.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 2: THREAD STANDARD ══════════════════════════════════════ -->
+    <section class="chapter" id="ch2">
+      <div class="chapter-num">Chapter 02</div>
+      <h2>Selecting Thread Standard</h2>
+      <p class="chapter-intro">
+        The first choice in the sidebar sets the thread system. This controls the size library, tolerance class names, and the geometry formulae used for all subsequent calculations.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Choose your thread standard</div>
+            <div class="step-subtitle">Thread Standard — Sidebar top</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Three chips are available. Click one to select:</p>
+          <div class="chip-demo">
+            <div class="ch active">Metric</div>
+            <div class="ch">UNC</div>
+            <div class="ch">UNF</div>
+          </div>
+          <table class="info-table">
+            <thead><tr><th>Standard</th><th>Governing Document</th><th>Pitch System</th><th>Sizes Available</th></tr></thead>
+            <tbody>
+              <tr><td>Metric</td><td>ISO 965-1 / ISO 286-1</td><td>Pitch in mm</td><td>M2 through M24</td></tr>
+              <tr><td>UNC</td><td>ASME B1.1 (Unified Coarse)</td><td>Threads per inch (TPI)</td><td>#4 through 1"</td></tr>
+              <tr><td>UNF</td><td>ASME B1.1 (Unified Fine)</td><td>Threads per inch (TPI)</td><td>#4 through 1"</td></tr>
+            </tbody>
+          </table>
+          <div class="callout warn">
+            <span class="callout-icon">⚠</span>
+            <span>Switching the standard automatically resets the size to a default value (M6 for Metric, ½" for UNC/UNF) and updates the clearance hole diameter. Always verify the Hole Parameters section after switching standards.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Understand the underlying geometry</div>
+            <div class="step-subtitle">Thread Geometry — Reference</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>All three standards share the same fundamental thread triangle. The key derived diameters are:</p>
+          <div class="formula">
+            <span class="f-label">ISO 965-1 / ASME B1.1 Thread Geometry</span>
+d2 (pitch dia)   = D − 0.64952 × P<br>
+d3 (minor dia)   = D − 1.22687 × P<br>
+D1 (int. minor)  = D − 1.08253 × P<br>
+<span class="f-comment">where D = nominal diameter (mm), P = pitch (mm)</span><br>
+<span class="f-comment">For UNC/UNF: P = 1/TPI (inches) × 25.4</span>
+          </div>
+          <p>The tolerance unit <strong>i</strong> (μm), used to size IT grades, is computed from the geometric mean of the nominal size range — not the nominal diameter directly. This matches ISO 286-1 Table 1:</p>
+          <div class="formula">
+i = 0.45 × Dm^(1/3) + 0.001 × Dm<br>
+<span class="f-comment">Dm = geometric mean of the applicable size range</span><br>
+<span class="f-comment">Example — M6 (range 3&lt;D≤6 mm): Dm = √(3×6) = 4.243 mm</span><br>
+<span class="f-comment">  i = 0.45 × 4.243^(1/3) + 0.001 × 4.243 = 0.732 μm</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 3: THREAD ROLE & SIZE ══════════════════════════════════ -->
+    <section class="chapter" id="ch3">
+      <div class="chapter-num">Chapter 03</div>
+      <h2>Thread Role, Size &amp; Class</h2>
+      <p class="chapter-intro">
+        These three selectors define exactly which thread is being analysed — whether it is a bolt (external) or nut (internal), its nominal size, and the tolerance class controlling how tight the fit is.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Select External (bolt) or Internal (nut)</div>
+            <div class="step-subtitle">Thread Role</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>This choice fundamentally changes the geometry direction of all tolerance bands:</p>
+          <div class="chip-demo">
+            <div class="ch active">External (bolt)</div>
+            <div class="ch blue">Internal (nut)</div>
+          </div>
+          <table class="info-table">
+            <thead><tr><th>Role</th><th>Tolerance Direction</th><th>Deviation</th><th>Class Names</th></tr></thead>
+            <tbody>
+              <tr><td>External (bolt)</td><td>Downward from nominal (negative)</td><td>es = negative (g deviation) or zero (h deviation)</td><td>1A, 2A, 3A</td></tr>
+              <tr><td>Internal (nut)</td><td>Upward from nominal (positive)</td><td>EI = 0 (H deviation — always starts at basic)</td><td>1B, 2B, 3B</td></tr>
+            </tbody>
+          </table>
+          <div class="callout note">
+            <span class="callout-icon">ℹ</span>
+            <span>For internal threads, the result cards relabel <em>Bolt Ø Max</em> as <em>Nut Ø Max</em> automatically. All GD&T analysis remains identical — the tapped hole is treated as the feature under tolerancing.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Select the nominal size</div>
+            <div class="step-subtitle">Size — chip grid</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Click the chip matching your thread's nominal size. For Metric the chip label is the standard designation (M6). For UNC/UNF it is the inch fractional size (½") or machine-screw number (#10). When you select a new size:</p>
+          <ul class="num-list">
+            <li><span>The clearance hole diameter field updates automatically to a standard medium clearance (ISO 273 equivalent).</span></li>
+            <li><span>The <strong>ISO 965-1</strong> or <strong>ASME B1.1</strong> label next to "Size" confirms which database is active.</span></li>
+            <li><span>All thread limits immediately recalculate.</span></li>
+          </ul>
+          <div class="callout tip">
+            <span class="callout-icon">✓</span>
+            <span>You can always override the auto-populated hole diameter in the Hole Parameters section below if your design uses a non-standard clearance.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Select the tolerance class</div>
+            <div class="step-subtitle">Tolerance Class — chip grid</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Three classes are available for each role. The description beneath the chips explains the application. Here is a reference summary:</p>
+          <table class="info-table">
+            <thead><tr><th>Class</th><th>ISO Equiv.</th><th>IT Grade</th><th>Allowance</th><th>Typical Use</th></tr></thead>
+            <tbody>
+              <tr><td>1A / 1B</td><td>8g / 8H</td><td>IT8 — coarse</td><td>Large (1A) / Zero EI (1B)</td><td>Dirty environments, heavy plating, rapid manual assembly</td></tr>
+              <tr><td><strong>2A / 2B</strong></td><td>6g / 6H</td><td>IT6 — medium</td><td>Standard (2A) / Zero EI (2B)</td><td><strong>General purpose — 75% of all fastener production</strong></td></tr>
+              <tr><td>3A / 3B</td><td>4h / 4H</td><td>IT4 — fine</td><td>Zero / Zero EI</td><td>Precision, aerospace, high-strength joints</td></tr>
+            </tbody>
+          </table>
+          <div class="callout important">
+            <span class="callout-icon">★</span>
+            <span>Class 2A is the correct default for the vast majority of industrial and automotive fastener applications. Use 3A only when the design specification explicitly requires it.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">Verify the Thread Tables tab</div>
+            <div class="step-subtitle">All class limits for the active size</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Switch to the <strong>Thread Tables</strong> tab (rightmost). A table lists all three classes for the currently selected size, showing:</p>
+          <table class="info-table">
+            <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>d_max / d_min</td><td>Major diameter upper and lower limits (mm)</td></tr>
+              <tr><td>d2_max / d2_min</td><td>Pitch diameter limits (mm)</td></tr>
+              <tr><td>d3_max</td><td>Minor diameter upper limit (mm)</td></tr>
+              <tr><td>es / ei (μm)</td><td>Upper and lower deviations from nominal</td></tr>
+              <tr><td>Td (μm)</td><td>Major diameter IT tolerance band width</td></tr>
+              <tr><td>Active ◉</td><td>Highlights the currently selected class</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 4: HOLE PARAMETERS ════════════════════════════════════ -->
+    <section class="chapter" id="ch4">
+      <div class="chapter-num">Chapter 04</div>
+      <h2>Hole / Bore Parameters</h2>
+      <p class="chapter-intro">
+        These fields define the mating clearance hole through which the bolt passes. They are completely independent of the thread standard — a metric bolt can pass through any hole regardless of how the hole is made.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Set the clearance hole diameter</div>
+            <div class="step-subtitle">Clear. Hole Ø — mm</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Enter the <strong>nominal</strong> diameter of the clearance hole (the through-hole the bolt passes through), not the tapped thread diameter. This is pre-populated with a standard medium-clearance value when you select a size.</p>
+          <div class="ui-ref">
+            <span class="ui-label">Input location</span>
+            <span class="loc">Sidebar → "Hole / Bore Parameters" → "Clear. Hole Ø"</span><br>
+            Range: 0.1 – 500 mm · Step: 0.001 mm
+          </div>
+          <div class="callout warn">
+            <span class="callout-icon">⚠</span>
+            <span>Do not enter the thread minor diameter here. This field is for the through-hole in the <em>clamped part</em> — always larger than the thread nominal diameter. For example, an M6 bolt uses a 6.6 mm clearance hole (medium fit per ISO 273).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Select the hole tolerance grade</div>
+            <div class="step-subtitle">Hole Tol. Grade — ISO 286-1 H-system</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>This controls the IT tolerance band applied upward from the nominal diameter (H deviation — lower limit = nominal, upper limit = nominal + IT):</p>
+          <table class="info-table">
+            <thead><tr><th>Grade</th><th>IT Multiplier</th><th>Typical IT at Ø6.6 mm</th><th>Application</th></tr></thead>
+            <tbody>
+              <tr><td>H6 — Hi-prec</td><td>10×i</td><td>≈ 9 μm</td><td>Precision locating, jig bushings</td></tr>
+              <tr><td>H7 — Precision</td><td>16×i</td><td>≈ 14 μm</td><td>General precision — most structural joints</td></tr>
+              <tr><td>H8 — Medium</td><td>25×i</td><td>≈ 22 μm</td><td>Sheet metal, castings, general fabrication</td></tr>
+              <tr><td>H11 — Loose</td><td>100×i</td><td>≈ 87 μm</td><td>Loose clearance, access holes, weld-through</td></tr>
+            </tbody>
+          </table>
+          <div class="formula">
+            <span class="f-label">H-hole limits</span>
+D_min = nominal hole diameter  (lower limit = EI = 0)<br>
+D_max = D_min + IT_grade       (upper limit)<br>
+IT    = IT_multiplier × tolerance_unit_i
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Enter plate thickness and fastener count</div>
+            <div class="step-subtitle">Plate Thick. (t) and No. Fasteners</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p><strong>Plate Thickness (t)</strong> is the grip length — the total thickness of material the bolt passes through (clamped length, not thread engagement). It is used to compute the perpendicularity contribution at the projected tolerance zone height.</p>
+          <div class="formula">
+            <span class="f-label">Perpendicularity lever-arm</span>
+δ_perp = (φt_perp / 2) × (Proj_height / t)<br>
+<span class="f-comment">A smaller t relative to projection height → larger positional error at the mating face</span>
+          </div>
+          <p><strong>No. Fasteners</strong> is informational — it records the bolt pattern count for documentation purposes. It does not affect the geometric tolerance calculations.</p>
+          <div class="ui-ref">
+            <span class="ui-label">Valid ranges</span>
+            Plate Thickness: 0.1 – 1000 mm · No. Fasteners: 1 – 200 pcs
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 5: GDT CONTROLS ════════════════════════════════════════ -->
+    <section class="chapter" id="ch5">
+      <div class="chapter-num">Chapter 05</div>
+      <h2>GD&T Controls</h2>
+      <p class="chapter-intro">
+        This section covers all geometric tolerancing inputs — position zone geometry, material condition modifier, projected tolerance zone, perpendicularity, cylindricity, profile of surface, and runout. All of these feed into the GD&T Analysis panel on the first results tab.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Choose the position zone shape</div>
+            <div class="step-subtitle">Zone Shape — Cylindrical ⌀ or Rectangular ⊡</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>ASME Y14.5-2018 §7.4 permits either a cylindrical or rectangular (non-cylindrical) true position tolerance zone:</p>
+          <div class="chip-demo">
+            <div class="ch active">Cylindrical ⌀</div>
+            <div class="ch">Rectangular ⊡</div>
+          </div>
+          <table class="info-table">
+            <thead><tr><th>Zone Type</th><th>Symbol</th><th>Description</th><th>Use When</th></tr></thead>
+            <tbody>
+              <tr><td>Cylindrical</td><td>⌖ ⌀t</td><td>Zone is a cylinder of diameter t centred on the true position. All directions controlled equally.</td><td>Round holes, bolts — the standard choice for 99% of fastener applications</td></tr>
+              <tr><td>Rectangular</td><td>⊡ W×L</td><td>Zone is a rectangle with independent X and Y extents. Each axis checked separately.</td><td>Slots, elongated holes, tabs — where one direction needs more float than the other</td></tr>
+            </tbody>
+          </table>
+
+          <p>For <strong>Cylindrical</strong> zone, enter one value: the zone diameter (φt).</p>
+          <p>For <strong>Rectangular</strong> zone, two fields appear: <em>Tol. Width (X)</em> perpendicular to the slot, and <em>Tol. Length (Y)</em> along the slot. The assembly check uses the smaller value (conservative axis).</p>
+          <div class="callout note">
+            <span class="callout-icon">ℹ</span>
+            <span>The FCF on the Datum Frame tab auto-switches its position symbol from ⌖⌀ (cylindrical) to ⊡W×L (rectangular) based on your zone shape selection.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Set the true position tolerance</div>
+            <div class="step-subtitle">True Position Tol. (φt) — mm</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Enter the diameter of the cylindrical tolerance zone (or width/length for rectangular). This is the value that appears in the Feature Control Frame after the position symbol ⌖.</p>
+          <div class="formula">
+            <span class="f-label">Floating Fastener Formula (ASME Y14.5)</span>
+φt_each  = C_min / 2<br>
+<span class="f-comment">where C_min = D_min(hole) − d_max(bolt) = minimum clearance</span><br><br>
+φt_fixed = C_min<br>
+<span class="f-comment">Fixed fastener: bolt threaded into one part, clearance hole only in mating part</span>
+          </div>
+          <p>The calculator shows both budgets in the GD&T Analysis panel. Your entered φt is compared against these budgets to determine pass/marginal/fail status.</p>
+          <div class="callout tip">
+            <span class="callout-icon">✓</span>
+            <span>Start with φt = C_min/2 (floating budget) and tighten only if your process capability supports it. Over-specifying position tolerance adds inspection cost without assembly benefit.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Set the material condition modifier</div>
+            <div class="step-subtitle">Material Cond. — RFS / MMC / LMC</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The material condition modifier determines whether bonus tolerance applies:</p>
+          <table class="info-table">
+            <thead><tr><th>Modifier</th><th>Symbol</th><th>Effect</th><th>When to Use</th></tr></thead>
+            <tbody>
+              <tr><td>RFS</td><td>(none)</td><td>No bonus. φt is fixed regardless of actual feature size. Default.</td><td>Always for profile, runout. Default for position when assembly fit is not the concern.</td></tr>
+              <tr><td>MMC</td><td>Ⓜ</td><td>Bonus = departure from MMC. Max bonus = full size tolerance Td.</td><td>Clearance fits where maximum interchangeability is needed at production volumes.</td></tr>
+              <tr><td>LMC</td><td>Ⓛ</td><td>Bonus = departure from LMC. Used to protect minimum wall thickness.</td><td>Thin-wall parts where minimum stock removal must be guaranteed.</td></tr>
+            </tbody>
+          </table>
+          <div class="formula">
+            <span class="f-label">Bonus Tolerance (MMC modifier, external feature)</span>
+Bonus_actual = d_MMC − d_actual  (measured at inspection)<br>
+φt_total     = φt_specified + Bonus_actual<br>
+Max bonus     = Td (full tolerance band, feature at LMC)
+          </div>
+          <p>When MMC or LMC is selected, an additional <strong>Bonus Tolerance</strong> row appears in the GD&T Analysis panel showing maximum achievable bonus and maximum total φt.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">Set the projected tolerance zone height</div>
+            <div class="step-subtitle">Proj. Zone Ht. (ⓟ) — mm</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The projected tolerance zone (ASME Y14.5 §7.2.3) extends the position zone above the datum surface, controlling the angular error of the fastener axis over the mating part thickness. Set this equal to or greater than the mating part thickness.</p>
+          <div class="formula">
+            <span class="f-label">Perpendicularity contribution at projected height</span>
+δ_perp = (φt_perp / 2) × (P / t)<br>
+<span class="f-comment">P = projection height, t = plate thickness</span><br>
+<span class="f-comment">Shown in GD&T panel under "Perpendicularity"</span>
+          </div>
+          <div class="callout warn">
+            <span class="callout-icon">⚠</span>
+            <span>A validation warning fires if Proj. Zone Ht. &lt; Plate Thickness — in that case the projected zone does not reach the full lever arm and angular control is incomplete.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">5</div>
+          <div>
+            <div class="step-title">Enter perpendicularity and cylindricity tolerances</div>
+            <div class="step-subtitle">GD&T Controls — second row</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p><strong>Perpendicularity (⊥)</strong> — the diameter of the cylinder within which the hole/bolt axis must lie when referenced to the primary datum plane. Should be less than or equal to the position tolerance (a validation warning appears if it is larger).</p>
+          <p><strong>Cylindricity</strong> — the width of the annular zone between two coaxial cylinders that the surface must lie within. Controls roundness + straightness + taper simultaneously. Cannot use MMC/LMC — always RFS. Typical value: 10–25% of the position tolerance.</p>
+          <div class="callout note">
+            <span class="callout-icon">ℹ</span>
+            <span>Both tolerances contribute to the Statistical Stack-Up analysis as independent contributors.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num blue">6</div>
+          <div>
+            <div class="step-title">Configure Profile of Surface tolerance</div>
+            <div class="step-subtitle">Profile &amp; Runout section</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Profile tolerance (⌓ surface, ⌢ line) controls every point on a surface relative to a theoretically exact (basic) profile. Two sub-choices:</p>
+          <p><strong>Profile Type</strong> dropdown — <em>Surface ⌓</em> controls the full 3D surface (tightest). <em>Line ⌢</em> controls individual cross-sections only (weaker, used for complex curved forms).</p>
+          <p><strong>Profile Tol.</strong> — The width of the bilateral band (±t/2 each side of the basic profile). A validation warning appears if this exceeds 2× the position tolerance, as the profile zone would then extend beyond the position zone.</p>
+          <p><strong>Profile Datum</strong> — With a datum reference, profile controls both location and form. Without (<em>No datum</em>), it controls form only. The FCF on the Datum Frame tab reflects this choice.</p>
+          <div class="callout important">
+            <span class="callout-icon">★</span>
+            <span>Profile tolerance cannot use the MMC/LMC modifier — it always applies RFS. This is a fundamental difference from position tolerance.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num blue">7</div>
+          <div>
+            <div class="step-title">Configure Runout tolerance</div>
+            <div class="step-subtitle">Runout Type and Tol.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Runout measures Full Indicator Movement (FIM = TIR) during one complete rotation about a datum axis:</p>
+          <table class="info-table">
+            <thead><tr><th>Type</th><th>Symbol</th><th>Measures</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>Circular ↻</td><td>↻</td><td>FIM at each cross-section independently. Controls eccentricity + out-of-roundness per plane. Does NOT control taper between planes.</td><td>Shafts where only radial runout matters</td></tr>
+              <tr><td>Total ⟳</td><td>⟳</td><td>FIM over entire surface while traversing axially. Controls coaxiality + cylindricity + taper simultaneously. Most restrictive.</td><td>High-speed spindles, bearing seats, precision bores</td></tr>
+            </tbody>
+          </table>
+          <p>The Runout &amp; Position interaction analysis on the <strong>Profile &amp; Runout</strong> tab shows remaining clearance budget after accounting for both effects:</p>
+          <div class="formula">
+            <span class="f-label">Combined budget check</span>
+C_avail = C_min − φt − (FIM / 2)<br>
+<span class="f-comment">FIM/2 = maximum eccentricity from runout</span><br>
+<span class="f-comment">C_avail must be ≥ 0 for full assembly guarantee</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 6: DATUM REFERENCE FRAMES ════════════════════════════ -->
+    <section class="chapter" id="ch6">
+      <div class="chapter-num">Chapter 06</div>
+      <h2>Datum Reference Frames</h2>
+      <p class="chapter-intro">
+        A Datum Reference Frame (DRF) is the mutually perpendicular Cartesian coordinate system from which all geometric tolerances are measured. Configuring it correctly is essential for valid GD&T callouts and CMM measurement sequences.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num green">1</div>
+          <div>
+            <div class="step-title">Set Primary, Secondary and Tertiary datums</div>
+            <div class="step-subtitle">Datum Reference Frame — three dropdowns</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Each dropdown selects a datum feature letter (A, B, C, or D). The three together follow the 3-2-1 constraint rule:</p>
+          <table class="info-table">
+            <thead><tr><th>Priority</th><th>DOF Constrained</th><th>Physical Contact</th><th>Typical Feature</th></tr></thead>
+            <tbody>
+              <tr><td>Primary</td><td>3 DOF — 2 rotations + 1 translation</td><td>3-point minimum</td><td>Flat face, ground surface</td></tr>
+              <tr><td>Secondary</td><td>2 DOF — 1 rotation + 1 translation</td><td>2-point minimum</td><td>Pin/hole axis, machined edge</td></tr>
+              <tr><td>Tertiary</td><td>1 DOF — 1 rotation</td><td>1-point minimum</td><td>Slot, second locating hole</td></tr>
+            </tbody>
+          </table>
+          <p>Setting Secondary or Tertiary to <em>— None —</em> leaves those degrees of freedom unconstrained — a validation state the Datum Frame tab highlights in amber.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num green">2</div>
+          <div>
+            <div class="step-title">Select a DRF Scheme</div>
+            <div class="step-subtitle">DRF Scheme — chip selector</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Choose the physical arrangement that matches your part:</p>
+          <div class="chip-demo">
+            <div class="ch active">3-2-1 Planar</div>
+            <div class="ch">Cyl + Face</div>
+            <div class="ch">Face + 2 Holes</div>
+            <div class="ch">Compound B-C</div>
+          </div>
+          <table class="info-table">
+            <thead><tr><th>Scheme</th><th>Description</th><th>Typical Industry</th></tr></thead>
+            <tbody>
+              <tr><td>3-2-1 Planar</td><td>Three flat datum planes in priority order. A=base face, B=side, C=end.</td><td>Machined prismatic parts, general fabrication</td></tr>
+              <tr><td>Cylinder + Face</td><td>Primary = bore or shaft axis (4 DOF), Secondary = end face (1 DOF).</td><td>Rotational parts — turbines, shafts, hubs</td></tr>
+              <tr><td>Face + 2 Holes</td><td>A=datum face, B=primary locating hole, C=clocking hole (suppresses rotation).</td><td>Automotive body-in-white, powertrain castings</td></tr>
+              <tr><td>Compound B-C</td><td>Two pins/holes jointly establish one secondary axis when a single feature is insufficient.</td><td>Long shafts, multi-point bearing systems</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num green">3</div>
+          <div>
+            <div class="step-title">Read the Feature Control Frame summary</div>
+            <div class="step-subtitle">Datum Frame tab — right panel</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Switch to the <strong>Datum Frame</strong> tab. The left panel shows the DRF analysis (DOF count, datum shift notes, CMM measurement sequence). The right panel renders Feature Control Frames as they would appear on a drawing:</p>
+          <div style="margin:16px 0">
+            <div class="fcf"><span>⌖</span><span>⌀0.200 Ⓜ</span><span class="dat">A</span><span class="dat">B</span><span class="dat">C</span></div>
+            <div class="fcf"><span>⊥</span><span>⌀0.050</span><span class="dat">A</span></div>
+            <div class="fcf"><span>⌓</span><span>0.100</span><span class="dat">A</span><span class="dat">B</span></div>
+            <div class="fcf"><span>↻</span><span>0.050</span><span class="dat">A</span></div>
+          </div>
+          <p>Each FCF row reflects your current inputs — tolerance values, modifier symbols, and datum references update live. The composite position FCFs (FRTZF/PLTZF) at the bottom show the pattern-locating tighter zone at half the position tolerance.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 7: STATISTICAL STACK-UP ═══════════════════════════════ -->
+    <section class="chapter" id="ch7">
+      <div class="chapter-num">Chapter 07</div>
+      <h2>Statistical Tolerance Stack-Up</h2>
+      <p class="chapter-intro">
+        The Stack-Up tab analyses how all eight tolerance contributors combine. Two methods are available: Worst-Case (100% interchangeability) and Root Sum of Squares (RSS, statistical yield).
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num purple">1</div>
+          <div>
+            <div class="step-title">Select the stack-up method</div>
+            <div class="step-subtitle">Method dropdown and Sigma Level</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <table class="info-table">
+            <thead><tr><th>Method</th><th>Formula</th><th>Yield</th><th>Use When</th></tr></thead>
+            <tbody>
+              <tr><td>Worst-Case</td><td>T_total = Σ|tᵢ|</td><td>100%</td><td>Safety-critical, low-volume, aerospace, medical</td></tr>
+              <tr><td>RSS (σ-based)</td><td>T_rss = k × √(Σtᵢ²)</td><td>Depends on k (σ level)</td><td>High-volume production where Cpk ≥ 1.33 per contributor</td></tr>
+              <tr><td>Monte Carlo</td><td>Simulation-based</td><td>Reported as percentile</td><td>Non-Gaussian distributions, complex dependency chains</td></tr>
+            </tbody>
+          </table>
+          <p>For RSS, the <strong>Sigma Level</strong> field sets k. Common values:</p>
+          <div class="formula">
+            <span class="f-label">RSS yield by sigma level</span>
+±1σ → 68.27%    yield    (31.73% reject — not production-viable)
+±2σ → 95.45%    yield
+±3σ → 99.73%    yield    ← minimum recommended for production
+±4σ → 99.9937%  yield
+±6σ → 99.9999998% yield  (3.4 ppm defects — Six Sigma target)
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num purple">2</div>
+          <div>
+            <div class="step-title">Read the contributor breakdown</div>
+            <div class="step-subtitle">Stack-Up tab — left panel</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The Stack-Up tab shows all eight contributors with horizontal bar charts. Each bar's width shows its share of the Worst-Case total:</p>
+          <table class="info-table">
+            <thead><tr><th>Contributor</th><th>Source</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Thread Td</td><td>Major diameter tolerance band</td><td>From IT grade × tolerance unit</td></tr>
+              <tr><td>Thread Td2</td><td>Pitch diameter tolerance band</td><td>Typically 75–85% of Td</td></tr>
+              <tr><td>Hole IT</td><td>Clearance hole IT band</td><td>From H-grade selection</td></tr>
+              <tr><td>True Position</td><td>φt × 1000 (converted to μm)</td><td>Usually the dominant contributor</td></tr>
+              <tr><td>Perpendicularity</td><td>φt_perp × 1000</td><td>Angular error component</td></tr>
+              <tr><td>Cylindricity</td><td>Cylindricity value × 1000</td><td>Form error of the bore</td></tr>
+              <tr><td>Profile</td><td>Profile tol × 1000</td><td>Surface location/form error</td></tr>
+              <tr><td>Runout</td><td>Runout tol × 1000</td><td>Eccentricity contribution</td></tr>
+            </tbody>
+          </table>
+          <p>The Statistical Summary at the bottom shows Worst-Case total, RSS×σ total, expected yield percentage, rejection rate in PPM, and whether C_min exceeds the statistical stack.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num purple">3</div>
+          <div>
+            <div class="step-title">Read the waterfall chart</div>
+            <div class="step-subtitle">Stack-Up tab — right panel</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The right panel shows a bar chart where each bar's height represents one contributor's tolerance in μm. Three reference lines overlay the chart:</p>
+          <ul class="num-list">
+            <li><span><strong style="color:var(--gold-light)">Amber dashed line — WC</strong>: Worst-Case total. The bar tops should sum to this height.</span></li>
+            <li><span><strong style="color:var(--acc-blue)">Blue dashed line — RSS</strong>: RSS×σ total. Will be below WC for multiple contributors.</span></li>
+            <li><span><strong style="color:var(--acc-green)">Green dashed line — C_min</strong>: The available clearance budget. Both WC and RSS lines must be below C_min for a valid assembly.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 8: THERMAL & SURFACE FINISH ═══════════════════════════ -->
+    <section class="chapter" id="ch8">
+      <div class="chapter-num">Chapter 08</div>
+      <h2>Thermal Expansion &amp; Surface Finish</h2>
+      <p class="chapter-intro">
+        Two physical phenomena can shift a nominal clearance into interference at operating conditions. The Thermal &amp; Finish tab analyses both effects independently.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num orange">1</div>
+          <div>
+            <div class="step-title">Select bolt and hole materials</div>
+            <div class="step-subtitle">Material dropdowns — CTE pair</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Each material carries a known CTE (Coefficient of Thermal Expansion). Selecting mismatched materials causes differential expansion when temperature changes:</p>
+          <table class="info-table">
+            <thead><tr><th>Material</th><th>α (μm/m·°C)</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Steel — Low C</td><td>11.7</td><td>Standard structural and fastener steel</td></tr>
+              <tr><td>Steel — Alloy</td><td>12.0</td><td>Chrome-moly, alloy steels</td></tr>
+              <tr><td>SS 304</td><td>17.2</td><td>Austenitic stainless — high CTE relative to carbon steel</td></tr>
+              <tr><td>SS 316</td><td>16.0</td><td>Marine-grade stainless</td></tr>
+              <tr><td>Al 6061</td><td>23.6</td><td>Most common structural aluminium</td></tr>
+              <tr><td>Al 7075</td><td>23.4</td><td>High-strength aerospace aluminium</td></tr>
+              <tr><td>Titanium Gr2</td><td>8.6</td><td>Lowest CTE of common metals — good for mixed assemblies</td></tr>
+              <tr><td>Brass CZ121</td><td>20.5</td><td>Common for electrical and plumbing fasteners</td></tr>
+              <tr><td>Inconel 718</td><td>12.8</td><td>High-temperature nickel superalloy</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num orange">2</div>
+          <div>
+            <div class="step-title">Enter temperature delta and reference length</div>
+            <div class="step-subtitle">ΔT from 20°C and Ref. Length</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p><strong>ΔT from 20°C</strong> — The operating temperature change from the standard reference temperature of 20°C. Positive values = elevated temperature; negative = cryogenic. The valid range is −300°C to +1000°C.</p>
+          <p><strong>Ref. Length</strong> — The characteristic dimension for elongation calculations (mm). For diametric clearance, set this to the hole diameter. For axial elongation, set it to the bolt grip length.</p>
+          <div class="formula">
+            <span class="f-label">Thermal Expansion Calculation</span>
+ΔL_bolt    = α_bolt × L_ref × ΔT<br>
+ΔL_hole    = α_hole × L_ref × ΔT<br>
+ΔC_thermal = (α_hole − α_bolt) × D_hole × ΔT<br>
+C_at_temp  = C_min_nominal + ΔC_thermal<br><br>
+<span class="f-comment">Positive ΔC_thermal → bore expands more than bolt → clearance INCREASES</span>
+<span class="f-comment">Negative ΔC_thermal → bolt expands more than bore → clearance DECREASES</span>
+<span class="f-comment">If C_at_temp &lt; 0 → THERMAL INTERFERENCE at operating temperature</span>
+          </div>
+          <div class="callout warn">
+            <span class="callout-icon">⚠</span>
+            <span>A CTE mismatch greater than 8 μm/m·°C triggers a large-mismatch warning. This commonly occurs when combining steel fasteners with aluminium housings — always verify the assembly over the full operating temperature range including transient extremes.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num orange">3</div>
+          <div>
+            <div class="step-title">Select surface finish Ra grade</div>
+            <div class="step-subtitle">Surface Finish Ra — derating for interference fits</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>For <strong>interference (press) fits</strong>, surface asperities are crushed during assembly. This reduces the effective interference, directly lowering retention force. The Asperity Crush model (Lehr/Persson) calculates the derating:</p>
+          <div class="formula">
+            <span class="f-label">Asperity Crush Model</span>
+u_c            = k × (Ra_hole + Ra_bolt)<br>
+I_effective    = I_nominal − u_c<br>
+Derating (%)   = u_c / I_nominal × 100<br><br>
+k ≈ 3.0  (hardened steel pair)<br>
+k ≈ 3.5  (medium hardness — calculator default)<br>
+k ≈ 4.5  (soft aluminium pair)<br>
+Ra_bolt assumed = 0.8 μm (fine-ground, conservative)
+          </div>
+          <table class="info-table">
+            <thead><tr><th>Ra Grade</th><th>Crush u_c (k=3.5)</th><th>Derating Risk</th><th>Typical Process</th></tr></thead>
+            <tbody>
+              <tr><td>Ra 0.4 μm</td><td>4.2 μm</td><td>Low (&lt;5%)</td><td>Ground / Lapped</td></tr>
+              <tr><td>Ra 0.8 μm</td><td>5.6 μm</td><td>Low (5–8%)</td><td>Fine Ground</td></tr>
+              <tr><td>Ra 1.6 μm</td><td>8.4 μm</td><td>Moderate (12–18%)</td><td>Fine Turned</td></tr>
+              <tr><td>Ra 3.2 μm</td><td>14.0 μm</td><td>High (25–35%)</td><td>Turned</td></tr>
+              <tr><td>Ra 6.3 μm</td><td>25.6 μm</td><td>Very High (&gt;40%)</td><td>Rough Turned / Milled</td></tr>
+            </tbody>
+          </table>
+          <div class="callout note">
+            <span class="callout-icon">ℹ</span>
+            <span>For <strong>clearance fits</strong>, the derating panel switches to a "Clearance Fit Note" explaining that finish affects friction, fretting life, and seal performance but does not reduce the mechanical clearance budget.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 9: READING RESULTS ═════════════════════════════════════ -->
+    <section class="chapter" id="ch9">
+      <div class="chapter-num">Chapter 09</div>
+      <h2>Reading the Results</h2>
+      <p class="chapter-intro">
+        All results update live on every input change. Here is a complete reference for interpreting every output shown in the six tabs.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Top strip result cards</div>
+            <div class="step-subtitle">Position &amp; VC tab — top row</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Five metric cards and one status card appear across the top of the main tab:</p>
+          <div class="result-demo">
+            <div class="result-cell"><div class="rl">Fastener Ø Max</div><div class="rv">5.9580</div><div class="ru">mm</div></div>
+            <div class="result-cell blue"><div class="rl">Hole Ø Min (D_min)</div><div class="rv">6.6000</div><div class="ru">mm</div></div>
+            <div class="result-cell pass"><div class="rl">Min Clearance C_min</div><div class="rv">+642.0</div><div class="ru">μm</div></div>
+          </div>
+          <table class="info-table">
+            <thead><tr><th>Card</th><th>Value Shown</th><th>Colour Code</th></tr></thead>
+            <tbody>
+              <tr><td>Fastener Ø Max (d_max)</td><td>Bolt upper limit — worst case for assembly clearance</td><td>Amber</td></tr>
+              <tr><td>Fastener Ø Min (d_min)</td><td>Bolt lower limit</td><td>Amber</td></tr>
+              <tr><td>Hole Ø Max (D_max)</td><td>Clearance hole upper limit</td><td>Blue</td></tr>
+              <tr><td>Hole Ø Min (D_min)</td><td>Clearance hole lower limit — worst case for assembly</td><td>Blue</td></tr>
+              <tr><td>Min Clearance C_min</td><td>D_min − d_max. Green = clearance; Red = interference</td><td>Green / Red</td></tr>
+            </tbody>
+          </table>
+          <p>The <strong>Display Units</strong> dropdown at the bottom of the sidebar switches all five cards between mm, μm, and inches simultaneously.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Assembly Status badge</div>
+            <div class="step-subtitle">Top-right card — GD&T Assembly Status</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The status badge summarises the assembly outcome in one glance. Four states are possible:</p>
+          <div style="margin:10px 0">
+            <span class="status-badge pass">GD&amp;T PASS</span>
+            <p style="margin:4px 0 10px; font-size:.85rem">C_min > 0 AND φt ≤ floating budget AND VC_bolt &lt; D_min. Full assembly guarantee.</p>
+            
+            <span class="status-badge marginal">POS EXCEEDS BUDGET</span>
+            <p style="margin:4px 0 10px; font-size:.85rem">φt > C_min/2. Position tolerance exceeds the floating fastener budget. Reduce φt or increase hole size.</p>
+            
+            <span class="status-badge vc">VC VIOLATION</span>
+            <p style="margin:4px 0 10px; font-size:.85rem">VC_bolt = d_max + φt &gt; D_min. Virtual Condition exceeds smallest hole — assembly not guaranteed at MMC limits.</p>
+            
+            <span class="status-badge fail">ASSEMBLY FAIL</span>
+            <p style="margin:4px 0 10px; font-size:.85rem">C_min ≤ 0. Bolt maximum diameter exceeds hole minimum diameter — physical interference at worst-case sizes.</p>
+          </div>
+          <div class="callout tip">
+            <span class="callout-icon">✓</span>
+            <span>Aim for GD&T PASS with a comfortable margin. The detail text below the badge shows the exact numeric margin — use this to judge how much tolerance budget remains.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Read the Cross-Section SVG diagram</div>
+            <div class="step-subtitle">Position &amp; VC tab — left diagram</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The cross-section diagram shows all key dimensions to scale:</p>
+          <table class="info-table">
+            <thead><tr><th>Element</th><th>Colour</th><th>Represents</th></tr></thead>
+            <tbody>
+              <tr><td>Outer dashed ring</td><td>Dark blue</td><td>Hole D_max (upper tolerance limit)</td></tr>
+              <tr><td>Solid blue ring</td><td>Cyan/blue</td><td>Hole D_min (lower tolerance limit — assembly critical)</td></tr>
+              <tr><td>Filled amber circle</td><td>Amber</td><td>Bolt d_max (upper limit — assembly critical)</td></tr>
+              <tr><td>Dashed amber ring</td><td>Orange</td><td>Bolt d_min (lower limit)</td></tr>
+              <tr><td>Dashed green circle</td><td>Green</td><td>True position tolerance zone (φt diameter)</td></tr>
+              <tr><td>Dashed red ring</td><td>Red</td><td>Virtual Condition boundary (d_max + φt)</td></tr>
+              <tr><td>Green arrow pair</td><td>Green</td><td>C_min clearance gap (only shown when C_min > 0)</td></tr>
+            </tbody>
+          </table>
+          <p>The label at the bottom of the diagram shows C_min in green (clearance) or red (interference). All circles are proportionally scaled — a very small φt zone will appear as a tiny dot at centre.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">Read the Tolerance Zone Budget diagram</div>
+            <div class="step-subtitle">Position &amp; VC tab — centre diagram</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The band diagram shows all five key limit values on a single linear axis (in mm). Each value is a vertical tick mark at its computed position:</p>
+          <ul class="num-list">
+            <li><span><strong>d_min</strong> (orange) — bolt lower limit, leftmost</span></li>
+            <li><span><strong>d_max</strong> (amber) — bolt upper limit</span></li>
+            <li><span><strong>D_min</strong> (cyan) — hole lower limit, to the right of d_max by C_min</span></li>
+            <li><span><strong>D_max</strong> (dark blue) — hole upper limit</span></li>
+            <li><span><strong>VC</strong> (red) — Virtual Condition (d_max + φt)</span></li>
+          </ul>
+          <p>The green arrow between d_max and D_min shows C_min. The horizontal axis is scaled so all five values fit — identical values (zero clearance) compress to the same point, making interference conditions visually obvious.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">5</div>
+          <div>
+            <div class="step-title">Read the GD&T Analysis panel</div>
+            <div class="step-subtitle">Position &amp; VC tab — right panel</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Seven (or eight, with MMC) rows appear, each covering one geometric control. Each row has:</p>
+          <ul class="num-list">
+            <li><span>A GD&T <strong>symbol SVG</strong> (⌖, ⊥, ⓟ, cylindricity circle, VC box, fastener diagram)</span></li>
+            <li><span>A bold <strong>value line</strong> showing the exact tolerance or computed result</span></li>
+            <li><span>A <strong>description</strong> explaining the engineering significance in plain English</span></li>
+            <li><span>A <strong>formula line</strong> (blue) showing the calculation that produced the value</span></li>
+          </ul>
+          <p>The Virtual Condition row is particularly important: it shows both VC_bolt and VC_hole, and explicitly states whether the assembly is geometrically guaranteed at worst-case limits with a ✓ or ✗ symbol.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">6</div>
+          <div>
+            <div class="step-title">Read the Validation and Note bar</div>
+            <div class="step-subtitle">Bottom of Configuration Sidebar</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>Above the CALCULATE button, the note bar shows either errors (red) or advisory warnings (blue). The two categories:</p>
+          <div class="val-demo">
+            ⛔ Hole diameter must be &gt; 0 mm<br>
+            ⛔ True position tolerance must be &gt; 0 mm
+          </div>
+          <p style="margin-top:8px"><strong>Errors (red ⛔)</strong> block calculation entirely. Fix the listed inputs before results will update.</p>
+          <div class="val-demo warn">
+            ⚠ Perpendicularity (0.200 mm) &gt; True Position (φt 0.100 mm) — perp should be ≤ φt<br>
+            ⚠ σ = 2.0 — statistical yield below 99.73%; consider ≥3σ for production
+          </div>
+          <p style="margin-top:8px"><strong>Warnings (blue ⚠)</strong> are advisory — calculation proceeds, but the flagged condition is physically questionable or potentially non-conforming to best practice.</p>
+          <table class="info-table" style="margin-top:12px">
+            <thead><tr><th>Warning</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>Hole Ø &lt; thread d_max</td><td>Interference fit — intentional press-fit or assembly error?</td></tr>
+              <tr><td>Perpendicularity &gt; φt</td><td>Angular error exceeds positional budget — physically contradictory</td></tr>
+              <tr><td>Cylindricity &gt; hole radius</td><td>Form tolerance larger than the feature — unlikely to be meaningful</td></tr>
+              <tr><td>Profile &gt; 2×position</td><td>Profile zone exceeds position zone — hierarchy violation</td></tr>
+              <tr><td>Proj. zone &lt; plate thickness</td><td>Projected zone too short for full lever-arm control</td></tr>
+              <tr><td>σ &lt; 3</td><td>Statistical yield below 99.73% — not suitable for production</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ CH 10: WORKED EXAMPLES ═════════════════════════════════════ -->
+    <section class="chapter" id="ch10">
+      <div class="chapter-num">Chapter 10</div>
+      <h2>Worked Examples</h2>
+      <p class="chapter-intro">
+        Three complete worked examples covering typical engineering scenarios. Follow each step-by-step to reproduce the result in the application.
+      </p>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num" style="background:var(--acc-blue);color:#0a0d10">A</div>
+          <div>
+            <div class="step-title">Example A — M6 Structural Bolt, General Purpose</div>
+            <div class="step-subtitle">Standard floating fastener, two clearance holes</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>An M6 × 1.0 bolt passes through two 6.6 mm H7 clearance holes in a 10 mm thick steel bracket assembly. Determine the position tolerance budget.</p>
+          <ul class="num-list">
+            <li><span>Thread Standard: <em>Metric</em> | Thread Role: <em>External (bolt)</em></span></li>
+            <li><span>Size: <em>M6</em> | Class: <em>2A</em></span></li>
+            <li><span>Clear. Hole Ø: <em>6.6 mm</em> | Grade: <em>H7</em> | Plate Thick: <em>10 mm</em></span></li>
+            <li><span>Zone Shape: <em>Cylindrical ⌀</em> | φt: <em>0.200 mm</em> | Material Cond.: <em>RFS</em></span></li>
+            <li><span>Projected Zone Ht.: <em>10 mm</em> (= plate thickness)</span></li>
+            <li><span>All other tolerances at defaults. Click CALCULATE.</span></li>
+          </ul>
+          <div class="qr-grid" style="margin-top:14px">
+            <div class="qr-card">
+              <div class="qr-t">Expected Results</div>
+              <p>d_max (M6 2A) ≈ 5.958 mm<br>D_min (6.6 H7) = 6.600 mm<br>C_min ≈ 642 μm</p>
+              <div class="qr-val">Floating φt budget ≈ 321 μm</div>
+            </div>
+            <div class="qr-card">
+              <div class="qr-t">Interpretation</div>
+              <p>φt=200 μm is well within the 321 μm floating budget. Status: <span style="color:var(--acc-green)">GD&T PASS ✓</span></p>
+              <div class="qr-val">VC_bolt ≈ 6.158 mm &lt; D_min 6.600 mm ✓</div>
+            </div>
+          </div>
+          <div class="callout tip">
+            <span class="callout-icon">✓</span>
+            <span>Notice that φt=200 μm is approximately 62% of the 321 μm budget — leaving 38% margin for manufacturing variation. A well-designed bolted joint typically uses 60–80% of the available budget.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num" style="background:var(--acc-purple);color:#0a0d10">B</div>
+          <div>
+            <div class="step-title">Example B — Aluminium Housing / Steel Bolt, Elevated Temperature</div>
+            <div class="step-subtitle">Thermal expansion verification for an automotive engine mount</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>A 10.9-grade M8 steel bolt (Low-C Steel, 2A class) passes through a 9.0 mm H7 clearance hole in an aluminium 6061 engine bracket. Operating temperature reaches 120°C above ambient. Verify that thermal expansion does not cause interference.</p>
+          <ul class="num-list">
+            <li><span>Thread Standard: <em>Metric</em> | Role: <em>External (bolt)</em> | Size: <em>M8</em> | Class: <em>2A</em></span></li>
+            <li><span>Clear. Hole Ø: <em>9.0 mm</em> | Grade: <em>H7</em> | Plate Thick.: <em>12 mm</em></span></li>
+            <li><span>Zone Shape: <em>Cylindrical ⌀</em> | φt: <em>0.150 mm</em></span></li>
+            <li><span>Switch to <strong>Thermal &amp; Finish tab</strong>. Bolt Material: <em>Steel — Low C (11.7)</em> | Hole Material: <em>Al 6061 (23.6)</em></span></li>
+            <li><span>ΔT from 20°C: <em>120°C</em> | Ref. Length: <em>9.0 mm</em> (hole diameter)</span></li>
+            <li><span>Click CALCULATE and switch to the Thermal &amp; Finish tab.</span></li>
+          </ul>
+          <div class="formula" style="margin-top:14px">
+            <span class="f-label">Expected Thermal Result</span>
+ΔC = (23.6 − 11.7) × 1e-6 × 9.0 × 120 = +0.01285 mm = +12.85 μm<br>
+<span class="f-comment">Bore grows MORE than bolt → clearance INCREASES by 12.85 μm at 120°C</span><br>
+C_at_temp = C_nominal + ΔC → greater than nominal C_min
+          </div>
+          <p>Result: The aluminium bore expands more than the steel bolt, <strong>increasing clearance</strong> at elevated temperature — thermally safe. The Thermal panel shows C_min at temperature in green.</p>
+          <div class="callout warn">
+            <span class="callout-icon">⚠</span>
+            <span>If the materials were reversed (steel housing, aluminium bolt — unusual but possible in some aerospace assemblies), ΔC would be negative, consuming clearance. Always check both directions when combining dissimilar metals.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num" style="background:var(--acc-green);color:#0a0d10">C</div>
+          <div>
+            <div class="step-title">Example C — UNC Fastener, Rectangular Zone, Statistical Stack-Up</div>
+            <div class="step-subtitle">Inch-standard slot mounting bracket, production statistical analysis</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>A ½"-13 UNC Grade 5 bolt mounts through a slotted hole (12.7 mm × 25.4 mm) in a steel bracket. Perform a ±3σ RSS stack-up to determine production reject rate.</p>
+          <ul class="num-list">
+            <li><span>Thread Standard: <em>UNC</em> | Role: <em>External (bolt)</em> | Size: <em>½"</em> | Class: <em>2A</em></span></li>
+            <li><span>Clear. Hole Ø: <em>13.5 mm</em> | Grade: <em>H8</em> (for slot — looser grade appropriate) | Plate Thick.: <em>6 mm</em></span></li>
+            <li><span>Zone Shape: <em>Rectangular ⊡</em> | Tol. Width (X): <em>0.250 mm</em> | Tol. Length (Y): <em>0.800 mm</em></span></li>
+            <li><span>Material Cond.: <em>MMC</em> | Perpendicularity: <em>0.080 mm</em> | Cylindricity: <em>0.030 mm</em></span></li>
+            <li><span>Stack-Up Method: <em>RSS (σ-based)</em> | Sigma Level: <em>3</em></span></li>
+            <li><span>Click CALCULATE, then switch to the <strong>Stack-Up tab</strong>.</span></li>
+          </ul>
+          <p style="margin-top:10px">On the Stack-Up tab observe:</p>
+          <div class="flow">
+            <div class="flow-step active">WC total</div>
+            <div class="flow-arrow">›</div>
+            <div class="flow-step">RSS (1σ)</div>
+            <div class="flow-arrow">›</div>
+            <div class="flow-step active">RSS × 3σ</div>
+            <div class="flow-arrow">›</div>
+            <div class="flow-step">vs C_min</div>
+          </div>
+          <p>The rectangular zone means the X-axis check (0.250 mm tight) governs the assembly budget, while the Y-axis (0.800 mm loose) provides installation float along the slot length. The FCF on the Datum Frame tab shows the ⊡ W×L notation automatically.</p>
+          <div class="callout important">
+            <span class="callout-icon">★</span>
+            <span>UNC/UNF calculations use the parametric ASME B1.1 model. All limit values are displayed in mm (converted from inches internally). To verify against tabulated inch values, divide the displayed mm value by 25.4.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══ REFERENCE: UNITS ══════════════════════════════════════════ -->
+    <section class="chapter" id="ref-units">
+      <div class="chapter-num">Reference</div>
+      <h2>Units &amp; Display</h2>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">→</div>
+          <div>
+            <div class="step-title">Switching display units</div>
+            <div class="step-subtitle">Display Units — bottom of sidebar</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The <strong>Display Units</strong> dropdown changes how the five result cards show numerical values. All internal calculations remain in mm regardless:</p>
+          <table class="info-table">
+            <thead><tr><th>Setting</th><th>Resolution</th><th>Best For</th></tr></thead>
+            <tbody>
+              <tr><td>Millimetres (mm)</td><td>0.0001 mm (4 decimal places)</td><td>Metric drawings, ISO work</td></tr>
+              <tr><td>Micrometres (μm)</td><td>0.1 μm (1 decimal place)</td><td>Comparing tolerances directly, VDI work</td></tr>
+              <tr><td>Inches (in)</td><td>0.00001 in (5 decimal places)</td><td>ASME drawings, inch-system verification</td></tr>
+            </tbody>
+          </table>
+          <p>Switching units does not recalculate anything — it only reformats the displayed numbers. GD&T analysis panels always show mm and μm values in their formulas for clarity.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ REFERENCE: VALIDATION ═════════════════════════════════════ -->
+    <section class="chapter" id="ref-validate">
+      <div class="chapter-num">Reference</div>
+      <h2>Validation System</h2>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">→</div>
+          <div>
+            <div class="step-title">Error vs. Warning behaviour</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>The validation engine runs on every calculation. <strong>Errors block results</strong>; <strong>warnings allow results but flag concerns</strong>. Additionally, all numeric input fields enforce bounds when you leave the field (blur):</p>
+          <table class="info-table">
+            <thead><tr><th>Field</th><th>Min</th><th>Max</th></tr></thead>
+            <tbody>
+              <tr><td>Hole Diameter</td><td>0.1 mm</td><td>500 mm</td></tr>
+              <tr><td>Plate Thickness</td><td>0.1 mm</td><td>1000 mm</td></tr>
+              <tr><td>True Position φt</td><td>0.001 mm</td><td>50 mm</td></tr>
+              <tr><td>Rect Zone X and Y</td><td>0.001 mm</td><td>50 mm</td></tr>
+              <tr><td>Perpendicularity / Cylindricity / Profile / Runout</td><td>0 mm</td><td>50 mm</td></tr>
+              <tr><td>Projected Zone Height</td><td>0 mm</td><td>500 mm</td></tr>
+              <tr><td>Reference Length</td><td>0.1 mm</td><td>10 000 mm</td></tr>
+              <tr><td>ΔT from 20°C</td><td>−300°C</td><td>+1000°C</td></tr>
+              <tr><td>Sigma Level</td><td>1σ</td><td>6σ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ REFERENCE: FORMULAS ═══════════════════════════════════════ -->
+    <section class="chapter" id="ref-formulas">
+      <div class="chapter-num">Reference</div>
+      <h2>Key Formulas Summary</h2>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">→</div>
+          <div><div class="step-title">All primary calculations in one place</div></div>
+        </div>
+        <div class="step-body">
+          <div class="formula">
+            <span class="f-label">Thread Geometry (ISO 965-1 / ASME B1.1)</span>
+d2 = D − 0.64952×P       (pitch diameter)<br>
+d3 = D − 1.22687×P       (external minor)<br>
+D1 = D − 1.08253×P       (internal minor)<br>
+i  = 0.45×Dm^(1/3) + 0.001×Dm  (tolerance unit, Dm = geomean of range)
+          </div>
+          <div class="formula">
+            <span class="f-label">Clearance and Virtual Condition</span>
+C_min      = D_min − d_max          (minimum assembly clearance)<br>
+C_max      = D_max − d_min          (maximum assembly clearance)<br>
+VC_bolt    = d_max + φt             (virtual condition, external)<br>
+VC_hole    = D_min − φt             (virtual condition, internal)<br>
+C_vc       = D_min − VC_bolt        (must be &gt; 0 for assembly guarantee)<br>
+ff_tol     = C_min / 2              (floating fastener position budget)<br>
+fix_tol    = C_min                  (fixed fastener position budget)
+          </div>
+          <div class="formula">
+            <span class="f-label">Statistical Stack-Up</span>
+T_wc  = Σ|tᵢ|                       (worst-case, μm)<br>
+T_rss = √(Σtᵢ²)                     (1-sigma RSS, μm)<br>
+T_stat = T_wc  (WC method)<br>
+T_stat = k × T_rss  (RSS method, k = sigma level)<br>
+Yield  = 100 × (2Φ(k) − 1)         (Φ = standard normal CDF)
+          </div>
+          <div class="formula">
+            <span class="f-label">Thermal Expansion</span>
+ΔL        = α × L × ΔT             (elongation, mm)<br>
+ΔC_thermal = (α_hole − α_bolt) × D_hole × ΔT  (clearance change, mm)<br>
+C_at_temp  = C_min + ΔC_thermal
+          </div>
+          <div class="formula">
+            <span class="f-label">Surface Finish Derating (Interference Fits)</span>
+u_c       = k × (Ra_hole + Ra_bolt)  (crush depth, μm, k≈3.5)<br>
+I_eff     = I_nominal − u_c          (effective interference, μm)<br>
+Derating% = u_c / I_nominal × 100
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ REFERENCE: SYMBOLS ═══════════════════════════════════════ -->
+    <section class="chapter" id="ref-symbols">
+      <div class="chapter-num">Reference</div>
+      <h2>Symbols Glossary</h2>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">→</div>
+          <div><div class="step-title">Complete GD&T and calculator symbol reference</div></div>
+        </div>
+        <div class="step-body">
+          <table class="info-table">
+            <thead><tr><th>Symbol</th><th>Name</th><th>Meaning in Context</th></tr></thead>
+            <tbody>
+              <tr><td>⌖</td><td>True Position</td><td>Location from theoretically exact (basic) position</td></tr>
+              <tr><td>⊥</td><td>Perpendicularity</td><td>Orientation at exactly 90° to datum axis/plane</td></tr>
+              <tr><td>⌓</td><td>Profile of Surface</td><td>3D zone around theoretically exact surface</td></tr>
+              <tr><td>⌢</td><td>Profile of Line</td><td>2D zone in individual cross-section planes</td></tr>
+              <tr><td>↻</td><td>Circular Runout</td><td>FIM per cross-section about datum axis</td></tr>
+              <tr><td>⟳</td><td>Total Runout</td><td>FIM over full surface during axial traverse</td></tr>
+              <tr><td>Ⓜ</td><td>MMC modifier</td><td>Maximum Material Condition — enables bonus tolerance</td></tr>
+              <tr><td>Ⓛ</td><td>LMC modifier</td><td>Least Material Condition — wall thickness protection</td></tr>
+              <tr><td>ⓟ</td><td>Projected Zone</td><td>Tolerance zone extended above datum plane by height P</td></tr>
+              <tr><td>⊡</td><td>Rectangular Zone</td><td>Non-cylindrical position tolerance zone (W × L)</td></tr>
+              <tr><td>φt</td><td>Position tolerance</td><td>Diameter of cylindrical tolerance zone</td></tr>
+              <tr><td>d_max</td><td>Bolt upper limit</td><td>Maximum material size of external thread major diameter</td></tr>
+              <tr><td>d_min</td><td>Bolt lower limit</td><td>Minimum material size of external thread major diameter</td></tr>
+              <tr><td>D_min</td><td>Hole lower limit</td><td>Minimum material size of clearance hole (nominal, EI=0)</td></tr>
+              <tr><td>D_max</td><td>Hole upper limit</td><td>Nominal + IT grade tolerance band</td></tr>
+              <tr><td>C_min</td><td>Min. clearance</td><td>D_min − d_max; negative = interference</td></tr>
+              <tr><td>VC</td><td>Virtual Condition</td><td>Fixed worst-case boundary = d_max + φt (external)</td></tr>
+              <tr><td>RC</td><td>Resultant Condition</td><td>Best-case boundary = d_min − φt (external)</td></tr>
+              <tr><td>FIM</td><td>Full Indicator Mvmt</td><td>Total dial indicator reading = TIR (Total Indicator Runout)</td></tr>
+              <tr><td>DRF</td><td>Datum Ref. Frame</td><td>Mutually perpendicular coordinate reference system</td></tr>
+              <tr><td>DOF</td><td>Degrees of Freedom</td><td>Independent motion axes constrained by datum contact</td></tr>
+              <tr><td>RSS</td><td>Root Sum of Squares</td><td>Statistical combination method: √(Σtᵢ²)</td></tr>
+              <tr><td>WC</td><td>Worst Case</td><td>Conservative algebraic sum: Σ|tᵢ|</td></tr>
+              <tr><td>CTE / α</td><td>Thermal expansion coeff.</td><td>μm of expansion per metre per degree Celsius</td></tr>
+              <tr><td>Ra</td><td>Surface roughness</td><td>Arithmetic mean deviation of surface profile (μm)</td></tr>
+              <tr><td>IT</td><td>International Tolerance</td><td>Standardised tolerance band width = multiplier × i</td></tr>
+              <tr><td>TEF</td><td>True Exact Form</td><td>Theoretically exact (basic) geometry from the nominal model</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Back to Top -->
+<a href="#top" class="back-top" title="Back to top">↑</a>
+
+<script>
+// Active sidebar link on scroll
+const sections = document.querySelectorAll('section[id], div[id]');
+const links = document.querySelectorAll('.sidebar a');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar a[href="#${id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3, rootMargin: '-10% 0px -60% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
